@@ -11,7 +11,7 @@
   - `match.js` 試合の進行 / `mg/*.js` ミニゲーム12種 / `mg/index.js` 名前・説明文の一覧
 - `src/view/` … 見た目 / `src/net/` … 通信 / `src/audio/` … 音(すべて合成)
 - `tools/` … モデル(`chars.py`)、ロゴ(`logo.py`)、フォント(`fonts.py`)、カードの絵(`art.mjs`)を作る道具
-- `test/` … ルール検証(`match.mjs`)、有利さの計測(`balance.mjs`)、通信試験(`net.mjs`)、ある瞬間を撮る(`when.mjs`)、壊れた画素の検査(`nan.mjs`)など
+- `test/` … ルール検証(`match.mjs`)、有利さの計測(`balance.mjs`)、通信試験(`net.mjs`)、ミニゲーム一覧と選択(`list.mjs`・`room.mjs`)、ある瞬間を撮る(`when.mjs`)、壊れた画素の検査(`nan.mjs`)など
 
 ## 作り直す
     npm install
@@ -24,6 +24,7 @@
 1. `src/sim/mg/` に `init / step / bot` を持つファイルを作る
 2. `src/sim/mg/index.js` に登録し、説明文を書く
 3. `src/view/mgviews.js` に `define('名前', { build, begin, frame, event })` を足す
-4. `node test/balance.mjs 2000 名前` で発動者の勝ちやすさを測る
+4. `tools/art.mjs` に撮り方を足して `node tools/art.mjs 名前` でカードの絵を作る(一覧画面にも自動で並ぶ)
+5. `node test/balance.mjs 2000 名前` で発動者の勝ちやすさを測る
 
 フォント: Dela Gothic One / M PLUS Rounded 1c (SIL Open Font License)

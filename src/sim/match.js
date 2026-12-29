@@ -15,9 +15,11 @@ export function newMatch(seed, players, opt = {}) {
     deck: [], disc: [], card: null, mg: null, win: -1, ev: [], en: 0, only: opt.only || null, ord: [], tl: 0,
     P: players.map((p, i) => ({ i, name: p.name, ch: p.ch, bot: p.bot ? 1 : 0, life: opt.lives || LIVES, jh: [], jr: [0, 0, 0], jp: -1, mh: [], mp: -1, ok: 0 }))
   };
-  S.deck = newDeck(S); return S;
+  S.deck = newDeck(S, opt.only ? [opt.only] : pickIds(opt.ids)); S.nd = S.deck.length; return S;
 }
-const newDeck = S => shuffle(S, (S.only ? [S.only] : IDS).flatMap(id => S.only ? Array(16).fill(id) : [id, id]));
+// 選ばれたミニゲームだけの一覧。おかしな値や空の時は全種類
+export const pickIds = a => { const L = Array.isArray(a) ? IDS.filter(k => a.includes(k)) : []; return L.length ? L : [...IDS]; };
+const newDeck = (S, ids) => shuffle(S, ids.flatMap(id => Array(Math.max(2, Math.ceil(16 / ids.length))).fill(id)));
 export const alive = S => S.P.filter(p => p.life > 0);
 const go = (S, ph) => { S.ph = ph; S.pt = 0; };
 function draw(S, not) {
