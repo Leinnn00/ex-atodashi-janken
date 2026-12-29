@@ -1,0 +1,6 @@
+// 壊れた画素(NaN/無限大)がないか、全画面で数える: node test/nan.mjs
+import { open, serve } from './shot.mjs'; const s = await serve(8148); const { b, p } = await open('http://localhost:8148/dist/index.html#test', 960, 540); await p.waitForFunction('window.__G&&__G.ready', null, { timeout: 90000 }); let bad = 0;
+await p.evaluate(() => { __G.E.ms = 4; __G.E.size(960, 540, 1); __G.step(33, 40, false); window.cnt = () => { let t = 0; for (let k = 0; k < 4; k++) { __G.step(100, 1, true); const r = __G.E.rt, a = new Uint16Array(r.width * r.height * 4); __G.E.r.readRenderTargetPixels(r, 0, 0, r.width, r.height, a); for (let i = 0; i < a.length; i++) if ((a[i] & 0x7c00) === 0x7c00) t++; } return t; }; });
+const say = (n, k) => { console.log(n, k); bad += k; }; say('title', await p.evaluate(() => cnt())); await p.screenshot({ path: '/tmp/n_title.png' });
+for (const id of ['floor', 'sumo', 'laser', 'stop', 'ufo', 'bomb', 'daru', 'race']) { say(id, await p.evaluate(id => { __solo(4, { seed: 77, bot: 1, only: id }); const g = () => __G.ses.S; let k = 0; while (g().ph !== 'mplay' && k++ < 9000) __G.step(16.67, 1, false); while (g().mg && (g().mg.st === 0 || g().mg.c < 150) && k++ < 12000) __G.step(16.67, 1, false); return cnt(); }, id)); await p.screenshot({ path: `/tmp/n_${id}.png` }); }
+await b.close(); s.close(); console.log(bad ? 'NG' : '合格'); process.exit(bad ? 1 : 0);
