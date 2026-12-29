@@ -99,3 +99,5 @@ kbd{display:inline-grid;place-items:center;min-width:1.75em;height:1.75em;paddin
 .rv .hx{display:flex;align-items:center;font-size:.84em;margin:.4em 0 0!important}.rv .hx i{width:1em;height:1em;border-radius:.3em;margin:0 .35em 0 0}.rv .hx .u{background:#0c9c86}.rv .hx .w{background:#e02c50;margin-left:1.2em}
 .rv .mf{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:1em}.rv .mw{font-size:.92em;font-weight:900;color:#c0390b}.rv.ro .sp button{visibility:hidden}
 @media (max-aspect-ratio:1/1){#modal .pan.wide:has(.rv){height:min(62em,96vh)}.rv{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}.rv .ht{grid-template-columns:8em repeat(4,minmax(0,1fr))}}
+/* 説明文の中の色つきの指示 */
+.fm{display:inline-block;font:900 .92em/1.25 var(--b);font-style:normal;color:#fff;background:var(--k);border-radius:.55em;padding:.08em .55em .12em;margin:0 .12em;white-space:nowrap}
