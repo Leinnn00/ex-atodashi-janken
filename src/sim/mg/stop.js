@@ -1,6 +1,6 @@
 // ピタッとストップ: 途中で表示が消えるタイマーを目標の秒数で止める
 import { HZ, press, ev, finish, ri } from '../core.js';
-export const HIDE = [3 * HZ, 4 * HZ];         // 発動者は1秒長く見える
+export const HIDE = [3 * HZ, 5 * HZ];         // 後出しボーナスの人は2秒長く見える
 export const diff = (m, p) => p.s < 0 ? 9999 : Math.abs(p.s - m.g);
 export default {
   init(m) { m.g = (7 + ri(m, 4)) * HZ; m.dn = 0; for (const p of m.p) p.s = -1; },
