@@ -40,7 +40,7 @@ export class Table {
       case 'mshow': snd('reveal'); st.hy = 1; mc.pose('yay'); break;
       case 'turn': this.band(mine(e.p) ? '後出し返しだ！' : `${N(e.p)}の番！`, `${N(e.p)}が 手札を選びます`, mine(e.p) ? '#ff3f63' : '#6a4df0', 1250); snd('chance'); break;
       case 'fix': this.fixed = 0; snd('drum'); break;
-      case 'out': this.band(`${N(e.p)} 脱落！`, '', '#1c0f52', 2200); snd('out'); break;
+      case 'out': this.band(`${N(e.p)} 脱落！`, S.R.e && alive(S).length > 1 ? '最下位が決まったので ゲーム終了' : '', '#1c0f52', 2200); snd('out'); break;
       case 'left': this.toast?.(`${S.P[e.p].name} が抜けたので 自動操作に交代します`); break;
     }
   }
@@ -106,7 +106,7 @@ export class Table {
   }
   phase(S, ph) {
     const mc = this.st.mc, st = this.st, N = i => S.P[i]?.name ?? ''; this.sel = Math.min(this.sel, 2); switch (ph) {
-      case 'intro': mc.pose('talk'); mc.face('happy'); st.hy = .9; this.band('いざ 後出し！', S.P.every(p => p.max === S.P[0].max) ? `残機は${S.P[0].max}つ。最後まで残った人の優勝` : '残機は人によって ちがう。最後まで残った人の優勝', '#ff3f63', 2300); break; case 'round': mc.pose('idle'); mc.face('n'); st.hy = .3; break; case 'jdeal': mc.pose('deal'); break; case 'jpick': mc.pose('idle'); st.hy = .15; this.sel = 1; break;
+      case 'intro': mc.pose('talk'); mc.face('happy'); st.hy = .9; this.band('いざ 後出し！', `${S.P.every(p => p.max === S.P[0].max) ? `残機は${S.P[0].max}つ` : '残機は人によって ちがう'}。${S.R.e && S.P.length > 2 ? '最初に全部なくした人が 最下位で終了' : '最後まで残った人の優勝'}`, '#ff3f63', 2300); break; case 'round': mc.pose('idle'); mc.face('n'); st.hy = .3; break; case 'jdeal': mc.pose('deal'); break; case 'jpick': mc.pose('idle'); st.hy = .15; this.sel = 1; break;
       case 'jres': mc.pose(S.res?.tie ? 'shock' : 'yay'); mc.face(S.res?.tie ? 'shock' : 'happy'); break; case 'mpick': mc.pose(S.loser === this.me ? 'talk' : 'point'); mc.face('n'); this.sel = Math.min(1, S.P[S.loser].mh.length - 1); st.hy = .3; break; case 'turn': mc.pose('talk'); break;
       case 'fix': mc.pose('idle'); break; case 'out': mc.pose('shock'); mc.face('shock'); st.hy = 1; break;
     }

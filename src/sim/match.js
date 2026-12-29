@@ -99,7 +99,8 @@ export function matchStep(S, inputs, bm, rand = Math.random) {
       for (const p of P) { S.disc.push(...p.mh); p.mh = []; }
       if (P[S.loser].life <= 0) { S.ord.push(S.loser); go(S, 'out'); ev(S, 'out', S.loser); } else startRound(S);
     } break;
-    case 'out': if (S.pt >= D.out) { if (A.length <= 1) { S.win = A[0].i; go(S, 'over'); ev(S, 'win', S.win); } else startRound(S); } break;
+    case 'out': if (S.pt >= D.out) { if (A.length <= 1 || S.R.e) { S.win = [...A].sort((a, b) => b.life - a.life)[0].i; go(S, 'over');   // R.e: 最下位が決まったら そこで終わり
+      ev(S, 'win', S.win); } else startRound(S); } break;
   }
 }
 // 負けが確定して残機が減る
