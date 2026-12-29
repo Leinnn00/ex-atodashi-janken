@@ -1,0 +1,29 @@
+# EX後出しじゃんけんSP
+
+2〜4人用のオンライン対戦パーティゲーム(Three.js、HTML 1枚)。
+
+遊ぶ: https://leinnn00.github.io/ex-atodashi-janken/ (PCのChromeかEdge)
+
+部屋を作った人の合言葉を伝えると、2〜4人で対戦できます。
+
+- `index.html` … 完成品。これ1つで動く
+- `src/sim/` … ルールとミニゲームの計算(画面と切り離してある)
+  - `match.js` 試合の進行 / `mg/*.js` ミニゲーム8種 / `mg/index.js` 名前・説明文の一覧
+- `src/view/` … 見た目 / `src/net/` … 通信 / `src/audio/` … 音(すべて合成)
+- `tools/` … モデル(`chars.py`)、ロゴ(`logo.py`)、フォント(`fonts.py`)、カードの絵(`art.mjs`)を作る道具
+- `test/` … ルール検証(`match.mjs`)、有利さの計測(`balance.mjs`)、通信試験(`net.mjs`)など
+
+## 作り直す
+    npm install
+    node tools/build.mjs        # src から index.html を作る
+
+文字やロゴを変えたときは、先に `sh tools/get-fonts.sh` でフォントを取得し、
+`python3 tools/fonts.py`(使っている文字だけ抜き出す)と `python3 tools/logo.py` を実行してからビルドします。
+
+## ミニゲームを足す
+1. `src/sim/mg/` に `init / step / bot` を持つファイルを作る
+2. `src/sim/mg/index.js` に登録し、説明文を書く
+3. `src/view/mgviews.js` に `define('名前', { build, begin, frame, event })` を足す
+4. `node test/balance.mjs 2000 名前` で発動者の勝ちやすさを測る
+
+フォント: Dela Gothic One / M PLUS Rounded 1c (SIL Open Font License)

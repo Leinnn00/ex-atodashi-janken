@@ -1,0 +1,10 @@
+import { Engine, THREE, V3, C, toy, sun, uni } from '../src/view/engine.js';
+import { Actor, MC, KIND, FACE, G, vmat } from '../src/view/chars.js';
+const cv = document.querySelector('canvas'), Q = new URLSearchParams(location.search);
+const E = new Engine(cv, { w: innerWidth, h: innerHeight, dpr: 1, keep: 1 }), s = new THREE.Scene(); window.E = E;
+s.background = C('#4a3bb8'); s.environment = E.env('#8fb4ff', '#b7a0ff', '#4a2f9a', [[6, 8, 6, 9, 6, '#fff3e0', 9], [-8, 5, 2, 5, 9, '#9fd8ff', 4], [0, 9, -6, 12, 3, '#ffd0f0', 5]]); s.environmentIntensity = .75;
+sun(s, { p: [3.5, 7, 6], s: 4, k: 2.5 });
+const fl = new THREE.Mesh(new THREE.CircleGeometry(20, 64), toy({ color: '#6a55e0', roughness: .4 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; s.add(fl);
+const L = []; window.mk = (list) => { for (const a of L.splice(0)) s.remove(a.g); list.forEach(o => { const a = o.k === 'mc' ? new MC() : o.k.length < 4 && o.k !== 'mc' ? { g: new THREE.Group().add(new THREE.Mesh(G(o.k), vmat())), update() { } } : new Actor(o.k); a.g.position.set(...(o.p || [0, 0, 0])); a.g.rotation.y = o.r || 0; if (o.s) a.g.scale.setScalar(o.s); if (o.a) a.play?.(o.a, o.v); if (o.t != null) a.t = o.t; if (o.f) a.face(o.f); if (o.m) a.pose(o.m); if (a.snap) a.snap(); s.add(a.g); L.push(a); }); };
+window.shot = (p, t, fov, dt = .016, n = 1) => { for (let i = 0; i < n; i++) { uni.time.value += dt; for (const a of L) a.update(dt); } E.cam.position.set(...p); E.cam.fov = fov; E.cam.updateProjectionMatrix(); E.cam.lookAt(...t); E.render(s); return E.r.info.render.triangles; };
+window.ok = 1;

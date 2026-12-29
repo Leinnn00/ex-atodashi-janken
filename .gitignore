@@ -1,0 +1,5 @@
+node_modules/
+dist/
+tools/ttf/
+__pycache__/
+test/icons.html

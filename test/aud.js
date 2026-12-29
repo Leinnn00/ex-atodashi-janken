@@ -1,0 +1,4 @@
+import { make, SFX, SONGS, playStep } from '../src/audio/audio.js';
+window.run = async () => { const R = {}; const st = b => { const d = b.getChannelData(0); let p = 0, s = 0, z = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); p = Math.max(p, v); s += v * v; if (v > .99) z++; if (!isFinite(v)) p = NaN; } return [p.toFixed(2), (20 * Math.log10(Math.sqrt(s / d.length) + 1e-9)).toFixed(1), z]; };
+  for (const k in SFX) { const c = new OfflineAudioContext(2, 44100 * 2, 44100), a = make(c); SFX[k](a); R[k] = st(await c.startRendering()); }
+  const W = {}; for (const k in SONGS) { const s = SONGS[k], sp = 60 / s.bpm / 4, T = s.len * sp, c = new OfflineAudioContext(2, 44100 * T | 0, 44100), a = make(c); for (let i = 0; i < s.len; i++) playStep(a, s, i, i * sp + (i % 2 ? (s.sw || 0) * sp : 0) + .01); const b = await c.startRendering(); R['♪' + k] = [...st(b), T.toFixed(1) + '秒']; } return R; };
