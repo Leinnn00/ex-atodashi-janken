@@ -26,7 +26,7 @@ export default {
   init(m) {
     m.sd = Math.floor(rnd(m) * 2 ** 30); m.p.forEach(p => { p.ft = []; });
     // 赤道に等間隔。となりの背中が見えないよう、上下たがいちがいの向きで始める
-    m.p.forEach((p, k) => { const a = k / m.n * 6.283 + .4, u = k % 2 ? 1 : -1; Object.assign(p, { x: Math.sin(a), y: 0, z: Math.cos(a), a: Math.cos(a) * .5 * u, b: u, c: -Math.sin(a) * .5 * u, s: 0, d: 0, cd: 0, sn: 0, im: 0, kb: 0, w: 0, bo: 0, sub: p.tr ? 1 : 0 }); fix(p); });
+    m.p.forEach((p, k) => { const a = k / m.n * 6.283 + .4, u = k % 2 ? 1 : -1; Object.assign(p, { x: Math.sin(a), y: 0, z: Math.cos(a), a: Math.cos(a) * .5 * u, b: u, c: -Math.sin(a) * .5 * u, s: 0, d: 0, cd: 0, sn: 0, im: 0, kb: 0, w: 0, bo: 0 }); fix(p); });
   },
   step(m, inp) {
     const R = radius(m.c, m.n), B = back(m.c), K = rocks(m.sd), hits = [];
@@ -59,32 +59,41 @@ export default {
     for (let i = 0; i < m.p.length; i++) for (let j = i + 1; j < m.p.length; j++) { const p = m.p[i], q = m.p[j]; if (p.out || q.out || p.safe || q.safe) continue; const t = toward(p, q, R); if (t.d < .8) { const e = (.8 - t.d) / 2 / R, u = toward(q, p, R); p.x -= t.x * e; p.y -= t.y * e; p.z -= t.z * e; q.x -= u.x * e; q.y -= u.y * e; q.z -= u.z * e; fix(p); fix(q); } }
     if (m.st !== 1) return;
     for (const p of m.p) if (p.d > 3 && p.d < CH && !p.out && !p.safe) for (const q of m.p) {
-      if (q === p || q.out || q.safe || q.im) continue; const t = toward(p, q, R); if (t.d > REACH || face(p, t) < .3) continue;
+      if (q === p || q.out || q.safe || q.im) continue; const t = toward(p, q, R); if (t.d > REACH + Math.max(0, m.c - 1800) / 600 || face(p, t) < .3) continue;   // 30秒を過ぎたら だんだん手が長くなり、必ず終わる
       const u = toward(q, p, R), f = face(q, u);
-      // 発動者は1回だけ 変わり身で打った人の後ろへ回り込む
-      if (f < B && q.sub) { q.sub = 0; ev(m, 'kawari', q.i, { by: p.i, px: +q.x.toFixed(3), py: +q.y.toFixed(3), pz: +q.z.toFixed(3) }); const { x, y, z, a, b, c } = p; Object.assign(q, { x, y, z, a, b, c, d: 0, cd: 10, sn: 0, im: 40, bo: 0, w: 0 }); go(q, 3, R); fix(q); p.d = 3; q.ft = []; break; }
-      if (f < B) { if (!hits.includes(q)) hits.push(q); q.by = p.i; p.d = 3; break; }
-      // 正面から打つと弾かれ、くるっと背中を向けてしまう。打ち合いなら両方が弾かれる
-      const both = q.d > 3; p.d = 0; p.sn = both ? 20 : 28; p.kb = both ? -5 : 3.4; if (!both) { rot(p, Math.PI); } p.im = both ? 20 : 0;
-      if (both) { q.d = 0; q.sn = 20; q.kb = -5; q.im = 20; } else { q.sn = 0; q.cd = Math.min(q.cd, 6); }
-      ev(m, 'clash', p.i, { q: q.i }); break;
+      const gd = q.cd > 30 && !q.sn;   // 打った直後は構えができている
+      if (f < B || (p.tr && !(gd && !q.tr) && p.d < CH - 3)) { if (!hits.includes(q)) hits.push(q);   // 後出しボーナス: 正面からでも決まる。ただし相手もちょうど打っていれば弾かれる
+        q.by = p.i; p.d = 3; break; }
+      // 正面から打つと弾かれ、くるっと背中を向けてしまう。ふつうの人どうしの打ち合いなら両方が弾かれる。
+      // ボーナス持ちと同時に打った時は、当たり判定の順番に関係なく ボーナス持ちの方が背中を向ける
+      if (p.tr && !gd) continue; const eq = q.d > 3 && p.tr === q.tr, L = !eq && q.d > 3 && q.tr ? q : p, W = L === p ? q : p; p.d = q.d = 0;
+      if (eq) for (const o of [p, q]) { o.sn = 20; o.kb = -5; o.im = 20; } else { L.sn = 28; L.kb = 3.4; rot(L, Math.PI); L.im = 0; W.sn = 0; W.cd = Math.min(W.cd, 6); }
+      ev(m, 'clash', L.i, { q: W.i }); break;
     }
     const L = sole(m, hits); if (L) { L.out = 1; ev(m, 'ton', L.i, { by: L.by }); finish(m, L); } else for (const q of hits) { q.im = 60; ev(m, 'ton', q.i, { by: q.by }); }
   },
   bot(m, p, b) {
     if (m.st !== 1 || p.out || p.safe) return { x: 0, y: 0, b: 0 };
-    const R = radius(m.c, m.n), B = back(m.c); let q = null, bd = 99, x = 0, y = 0, j = 0, th = null, td = 9;
+    const R = radius(m.c, m.n), B = p.tr ? 1.28 : back(m.c); let q = null, bd = 99, x = 0, y = 0, j = 0, th = null, td = 9;
     if (b.k == null || !(m.c % 25)) b.k = (b.rnd() - .5) * .8;
-    for (const o of m.p) { if (o === p || o.out || o.safe) continue; const t = toward(p, o, R), u = toward(o, p, R), f = face(o, u); const s = t.d + (f > 0 && B < .6 ? 2.2 : 0) + (b.q === o.i ? -1 : 0); if (s < bd) { bd = s; q = o; } if (face(p, t) < -.25 && f > .3 && t.d < 3.4 && t.d < td) { td = t.d; th = t; } }
+    for (const o of m.p) { if (o === p || o.out || o.safe) continue; const t = toward(p, o, R), u = toward(o, p, R), f = face(o, u); const s = t.d + (f > 0 && B < .6 ? 2.2 : 0) + (o.tr && f > 0 && !p.tr ? 3 : 0) + (b.q === o.i ? -1 : 0); if (s < bd) { bd = s; q = o; } if ((face(p, t) < -.25 || o.tr) && f > .3 && t.d < 3.4 && t.d < td) { td = t.d; th = t; } }
     if (!q) return { x: 0, y: 0, b: 0 }; b.q = q.i;
     // 見える範囲か足あとが頼り
     { const t = toward(p, q, R); if (t.d < 7.5 && face(p, t) > -.45) b.seen = m.c; if (B < .6 && m.c - (b.seen ?? -999) > 150) { const o = { x: b.k, y: 0, b: 0 }; if (m.c % 90 < 12) o.x = b.k > 0 ? 1 : -1; return o; } }
     if (th && b.see == null) b.see = b.rnd() < .6 ? 1 : 0; if (!th) b.see = null;
-    if (th && b.see && B < .6) { const s = side(p, th) > 0 ? 1 : -1; x = -s; if (td < 1.9 && Math.floor(m.c / 40 + p.i) % 2) y = -1; x = s * (td < 2 ? -1 : 1); }
+    // 正面から決めてくる相手には、向き合って同時に打ち返すか、逃げる
+    const bs = !p.tr && m.p.find(o => o.tr && o !== p && !o.out && !o.safe); if (bs && back(m.c) < 1) {
+      const t = toward(p, bs, R), f = face(bs, toward(bs, p, R)), g = face(p, t), sd = side(p, t) > 0 ? 1 : -1; if (b.sk == null || m.c > b.skt) { b.sk = b.rnd() < .8 ? 1 : 0; b.skt = m.c + 150 + b.rnd() * 240; }
+      if (t.d < (b.sk ? 6 : 0) ? f > .1 : t.d < 14) {
+        if (g > .45 && t.d < 2.3 && !p.cd && b.rnd() < (b.sk ? .08 : .04)) return { x: 0, y: 0, b: 1 };
+        if (!b.sk || t.d > 6) return { x: g < -.75 ? clamp(b.k * 2.2, -1, 1) : -sd, y: 0, b: 0 };   // 背を向けて、曲がりながら逃げる
+        return { x: clamp(Math.atan2(side(p, t), g) * 2.4, -1, 1), y: t.d < 3 ? -1 : 0, b: 0 };   // 向き合って、打ち返すすきを待つ
+      } } 
+    if (th && b.see && back(m.c) < .6 && !p.tr) { const s = side(p, th) > 0 ? 1 : -1; x = -s; if (td < 1.9 && Math.floor(m.c / 40 + p.i) % 2) y = -1; x = s * (td < 2 ? -1 : 1); }
     else {
       const t0 = toward(p, q, R), u = toward(q, p, R), rear = face(q, u) < B - .1; const e = rear || t0.d > 4.2 ? .2 : 1.5, P = { x: q.x - q.a * e / R, y: q.y - q.b * e / R, z: q.z - q.c * e / R }; let l = hyp(P.x, P.y, P.z); P.x /= l; P.y /= l; P.z /= l;
       const t = toward(p, P, R); x = clamp(Math.atan2(side(p, t), face(p, t)) * 2.2 + b.k, -1, 1); if (face(p, t) < .35 && t.d < 4.2 && (t.d < 1.6 || b.k > -.05)) y = -1; if (B > .6 && b.k > .22) y = -1;
-      if (t0.d < 1.75 && face(p, t0) > (B > .6 ? -.2 : .6) && !p.cd && b.rnd() < (rear ? .11 : .003)) j = 1;
+      if (t0.d < 1.75 + Math.max(0, m.c - 1800) / 600 && face(p, t0) > (B > .6 ? -.2 : .6) && !p.cd && b.rnd() < (rear ? .11 : .003)) j = 1;
     }
     for (const o of rocks(m.sd)) { const t = toward(p, o, R); if (t.d < 1.5 && face(p, t) > .7) x = side(p, t) > 0 ? -1 : 1; }
     return { x, y, b: j };

@@ -26,8 +26,8 @@ export class Mini {
     } this.s.add(this.cr = crowd(L));
   }
   begin(S, me, host) {
-    this.end(); const m = S.mg; this.me = me; this.q = m.gid; this.x = {}; this.ks = {}; this.fx.L = []; this.done = 0; this.A = m.p.map(p => { const k = S.P[p.i].ch, a = new Actor(k); a.g.scale.setScalar(this.d.sc || 1); a.i = p.i; a.col = COL[k]; a.nm = S.P[p.i].name; a.tr = p.tr; this.s.add(a.g); return a; }); this.tr = m.trig === me && m.p.some(p => p.i === me);
-    const h = this.h = el(`<div id="mg" class="full"><div class="ps">${this.A.map(a => `<div data-i="${a.i}" style="${pc(a.k)}"><img src="${icon(a.k)}" alt=""><span>${esc(a.nm)}</span>${a.tr ? '<span class="bonus">後出し</span>' : ''}<em></em></div>`).join('')}</div><div class="t"></div></div>`); this.pt = this.A.map(a => el(`<div class="ptr ${a.i === me ? 'me' : ''}" style="${pc(a.k)}"><b>${a.i === me ? 'あなた' : esc(a.nm)}</b></div>`, h)); this.top = $('.t', h); this.d.begin?.(this, m); this.snapcam = 1;
+    this.end(); const m = S.mg; this.me = me; this.q = m.gid; this.x = {}; this.ks = {}; this.fx.L = []; this.done = 0; this.A = m.p.map(p => { const k = S.P[p.i].ch, a = new Actor(k); a.g.scale.setScalar(this.d.sc || 1); a.i = p.i; a.col = COL[k]; a.nm = S.P[p.i].name; a.tr = p.tr; this.s.add(a.g); return a; }); this.tr = m.p.some(p => p.i === me && p.tr);
+    const h = this.h = el(`<div id="mg" class="full"><div class="ps">${this.A.map(a => `<div data-i="${a.i}" style="${pc(a.k)}"><img src="${icon(a.k)}" alt=""><span>${esc(a.nm)}</span>${a.tr ? `<span class="bonus">${a.i === m.trig ? '後出し' : 'ボーナス'}</span>` : ''}<em></em></div>`).join('')}</div><div class="t"></div></div>`); this.pt = this.A.map(a => el(`<div class="ptr ${a.i === me ? 'me' : ''}" style="${pc(a.k)}"><b>${a.i === me ? 'あなた' : esc(a.nm)}</b></div>`, h)); this.top = $('.t', h); this.d.begin?.(this, m); this.snapcam = 1;
   }
   end() { this.E.cam.up.set(0, 1, 0); for (const a of this.A) { this.s.remove(a.g); a.m.skeleton.dispose(); a.mat.dispose(); } this.A = []; this.h?.remove(); this.h = null; this.d.end?.(this); }
   look(p, l, f = 42) { this.to.p.set(...p); this.to.l.set(...l); this.to.f = f; }

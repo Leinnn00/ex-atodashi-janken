@@ -1,8 +1,8 @@
 // 試合全体の進行。ホストだけがこれを進め、ほかの人には結果の状態を配る
 import { ri, shuffle, beats, ev, trimEv, NOIN, rnd } from './core.js';
 import { IDS, mgInit, mgStep, botInput } from './mg/index.js';
-export const LIVES = 3, TIEMAX = 5;
-export const HAND = [0, 0, 3, 2, 1];                 // 生き残り人数→ミニゲームカードの枚数
+import { normRule, normHc, lifeOf, cardsOf, timeOf } from './rule.js';
+export const TIEMAX = 5;
 export const D = {                                    // 各場面の長さ(1/60秒)
   intro: 330, round: 110, jdeal: 78, jpick: 600, jpick2: 420, jcall: 128, jres: 118, mdeal: 130, mpick: 720, mshow: 190,
   mrule: 600, mres: 210, turn: 90, fix: 250, out: 230, over: 1e9
@@ -10,16 +10,17 @@ export const D = {                                    // 各場面の長さ(1/60
 export const JCALL_OPEN = 88;                         // jcall開始からカードが開くまで
 
 export function newMatch(seed, players, opt = {}) {
+  const R = normRule(opt.rule);
   const S = {
-    t: 0, ph: 'intro', pt: 0, rs: seed | 0, rd: 0, tie: 0, who: [], res: null, loser: -1, prev: -1, chain: 0,
+    R, tf: timeOf(R), t: 0, ph: 'intro', pt: 0, rs: seed | 0, rd: 0, tie: 0, who: [], res: null, loser: -1, prev: -1, chain: 0,
     deck: [], disc: [], card: null, mg: null, win: -1, ev: [], en: 0, only: opt.only || null, ord: [], tl: 0,
-    P: players.map((p, i) => ({ i, name: p.name, ch: p.ch, bot: p.bot ? 1 : 0, life: opt.lives || LIVES, jh: [], jr: [0, 0, 0], jp: -1, mh: [], mp: -1, ok: 0 }))
+    P: players.map((p, i) => ({ i, name: p.name, ch: p.ch, bot: p.bot ? 1 : 0, hc: normHc(p.hc), life: lifeOf(R, normHc(p.hc)), max: lifeOf(R, normHc(p.hc)), jh: [], jr: [0, 0, 0], jp: -1, mh: [], mp: -1, ok: 0 }))
   };
   S.deck = newDeck(S, opt.only ? [opt.only] : pickIds(opt.ids)); S.nd = S.deck.length; return S;
 }
 // 選ばれたミニゲームだけの一覧。おかしな値や空の時は全種類
 export const pickIds = a => { const L = Array.isArray(a) ? IDS.filter(k => a.includes(k)) : []; return L.length ? L : [...IDS]; };
-const newDeck = (S, ids) => shuffle(S, ids.flatMap(id => Array(Math.max(2, Math.ceil(16 / ids.length))).fill(id)));
+const newDeck = (S, ids) => shuffle(S, ids.flatMap(id => Array(Math.max(2, Math.ceil(26 / ids.length))).fill(id)));
 export const alive = S => S.P.filter(p => p.life > 0);
 const go = (S, ph) => { S.ph = ph; S.pt = 0; };
 function draw(S, not) {
@@ -28,7 +29,7 @@ function draw(S, not) {
   return S.deck.splice(k, 1)[0];
 }
 function dealJ(S, ids) {
-  for (const i of ids) { const p = S.P[i]; p.jh = [ri(S, 3), ri(S, 3), ri(S, 3)]; p.jr = [0, 0, 0]; p.jp = -1; }
+  for (const i of ids) { const p = S.P[i]; p.jh = S.R.j ? shuffle(S, [0, 1, 2]) : [ri(S, 3), ri(S, 3), ri(S, 3)]; p.jr = [0, 1, 2].map(k => k < p.hc.o ? 1 : 0); p.jp = -1; }
 }
 // 何を出しても永遠にあいこになる組み合わせ
 const stuck = S => { const a = S.who.map(i => S.P[i].jh); return a.every(h => h.every(c => c === a[0][0])); };
@@ -50,7 +51,7 @@ export function matchStep(S, inputs, bm, rand = Math.random) {
   switch (S.ph) {
     case 'intro': if (S.pt >= D.intro) startRound(S); break;
     case 'round': if (S.pt >= D.round) { dealJ(S, S.who); go(S, 'jdeal'); ev(S, 'deal'); } break;
-    case 'jdeal': if (S.pt >= D.jdeal) { S.tl = D.jpick; go(S, 'jpick'); } break;
+    case 'jdeal': if (S.pt >= D.jdeal) { S.tl = Math.round(D.jpick * S.tf); go(S, 'jpick'); } break;
     case 'jpick': {
       for (const i of S.who) {
         const p = P[i]; if (p.jp >= 0) continue;
@@ -66,23 +67,23 @@ export function matchStep(S, inputs, bm, rand = Math.random) {
       break;
     case 'jres': if (S.pt >= D.jres) {
       const r = S.res; for (const i of S.who) P[i].jp = -1;
-      if (!r.tie && r.L.length === 1) { S.loser = r.L[0]; S.prev = -1; S.chain = 0; S.who = []; const n = HAND[A.length]; for (const p of A) { p.mh = []; for (let k = 0; k < n; k++) { p.mh.push(draw(S, p.mh)); } p.mp = -1; } go(S, 'mdeal'); ev(S, 'mdeal'); break; }
+      if (!r.tie && r.L.length === 1) { S.loser = r.L[0]; S.prev = -1; S.chain = 0; S.who = []; for (const p of A) { const n = cardsOf(S.R, p.hc, A.length); p.mh = []; for (let k = 0; k < n; k++) { p.mh.push(draw(S, p.mh)); } p.mp = -1; } go(S, 'mdeal'); ev(S, 'mdeal'); break; }
       if (!r.tie) { S.who = r.L; S.tie = 0; } else S.tie++;
       if (S.tie >= TIEMAX || (r.tie && stuck(S))) { dealJ(S, S.who); S.tie = 0; go(S, 'jdeal'); ev(S, 'redeal'); }
-      else { S.tl = D.jpick2; go(S, 'jpick'); }
+      else { S.tl = Math.round(D.jpick2 * S.tf); go(S, 'jpick'); }
       S.res = r.tie ? null : null;
     } break;
-    case 'mdeal': if (S.pt >= D.mdeal) go(S, 'mpick'); break;
+    case 'mdeal': if (S.pt >= D.mdeal) { if (P[S.loser].mh.length) go(S, 'mpick'); else settle(S, 1); } break;   // ハンデで手札が0枚なら 後出しできない
     case 'mpick': {
       const p = P[S.loser];
-      if (p.mp < 0) { if (p.bot && S.pt > 110 && rand() < .03) command(S, p.i, { t: 'mp', s: Math.floor(rand() * p.mh.length) }); else if (S.pt >= D.mpick) command(S, p.i, { t: 'mp', s: 0 }); S.w0 = 0; }
+      if (p.mp < 0) { if (p.bot && S.pt > 110 && rand() < .03) command(S, p.i, { t: 'mp', s: Math.floor(rand() * p.mh.length) }); else if (S.pt >= D.mpick * S.tf) command(S, p.i, { t: 'mp', s: 0 }); S.w0 = 0; }
       else if (++S.w0 >= 16) { S.w0 = 0; S.card = p.mh.splice(p.mp, 1)[0]; p.mp = -1; S.chain++; go(S, 'mshow'); ev(S, 'mshow', p.i, { id: S.card }); }
       break;
     }
-    case 'mshow': if (S.pt >= D.mshow) { for (const p of P) p.ok = 0; go(S, 'mrule'); S.mg = mgInit(S.card, (ri(S, 2 ** 31)) | 0, A.map(p => p.i), S.loser); } break;
+    case 'mshow': if (S.pt >= D.mshow) { for (const p of P) p.ok = 0; go(S, 'mrule'); S.mg = mgInit(S.card, (ri(S, 2 ** 31)) | 0, A.map(p => p.i), S.loser, bonus(S, A)); } break;
     case 'mrule':
       for (const p of A) if (p.bot && !p.ok && S.pt > 70 && rand() < .03) command(S, p.i, { t: 'ok' });
-      if (S.pt >= D.mrule || (S.pt > 60 && A.every(p => p.ok))) { S.pt = 0; go(S, 'mplay'); ev(S, 'mstart'); } break;
+      if (S.pt >= D.mrule * S.tf || (S.pt > 60 && A.every(p => p.ok))) { S.pt = 0; go(S, 'mplay'); ev(S, 'mstart'); } break;
     case 'mplay': {
       const inp = P.map(p => p.life > 0 ? (p.bot ? botInput(S.mg, p.i, bm, rand) : inputs[p.i] || NOIN) : NOIN);
       if (mgStep(S.mg, inp)) { S.prev = S.loser; S.loser = S.mg.lose; S.disc.push(S.card); go(S, 'mres'); ev(S, 'mres', S.loser); }
@@ -90,7 +91,7 @@ export function matchStep(S, inputs, bm, rand = Math.random) {
     }
     case 'mres': if (S.pt >= D.mres) {
       const same = S.loser === S.prev, no = !P[S.loser].mh.length; S.mg = null;
-      if (same || no) { S.why = same ? 2 : 1; P[S.loser].life--; go(S, 'fix'); ev(S, 'fix', S.loser, { why: S.why }); }
+      if (same || no) settle(S, same ? 2 : 1);
       else { go(S, 'turn'); ev(S, 'turn', S.loser); }
     } break;
     case 'turn': if (S.pt >= D.turn) go(S, 'mpick'); break;
@@ -101,6 +102,10 @@ export function matchStep(S, inputs, bm, rand = Math.random) {
     case 'out': if (S.pt >= D.out) { if (A.length <= 1) { S.win = A[0].i; go(S, 'over'); ev(S, 'win', S.win); } else startRound(S); } break;
   }
 }
+// 負けが確定して残機が減る
+function settle(S, why) { S.why = why; S.P[S.loser].life--; go(S, 'fix'); ev(S, 'fix', S.loser, { why }); }
+// このミニゲームで後出しボーナスをもらえる人。ハンデで「いつも」「なし」にできる
+const bonus = (S, A) => A.filter(p => p.hc.b > 0 || (S.R.b && p.i === S.loser && p.hc.b === 0)).map(p => p.i);
 function startRound(S) { S.rd++; S.tie = 0; S.who = alive(S).map(p => p.i); S.loser = S.prev = -1; S.chain = 0; S.res = null; S.card = null; for (const p of S.P) { p.jh = []; p.jr = [0, 0, 0]; p.jp = -1; } go(S, 'round'); ev(S, 'round', -1, { n: S.rd }); }
 // ボットのじゃんけん: 相手の割れている手札を少しだけ読む
 function botJ(S, i, rand) {
