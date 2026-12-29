@@ -1,3 +1,4 @@
+import { IDS } from '../src/sim/mg/index.js';
 import { newMatch, matchStep, alive } from '../src/sim/match.js';
 for (const n of [2, 3, 4]) {
   let T = [], R = [], MG = [], TI = [], j = [], bad = 0, ch = {}, dl = [], conf = [0, 0, 0]; const w = [0, 0, 0, 0];
@@ -12,7 +13,7 @@ for (const n of [2, 3, 4]) {
         if (S.ph === 'fix') { conf[S.why]++; ch[S.chain] = (ch[S.chain] || 0) + 1; const same = seq.at(-1) === seq.at(-2); if (!same && S.P[S.loser].mh.length) bad++; for (let q = 1; q < seq.length - 1; q++) if (seq[q] === seq[q - 1]) bad++; }
         last = S.ph;
       }
-      if (S.deck.length + S.disc.length + S.P.reduce((a, p) => a + p.mh.length, 0) + (S.card && ['mshow', 'mrule', 'mplay'].includes(S.ph) ? 1 : 0) !== 16) { bad++; console.log('cards', S.ph, S.deck.length, S.disc.length); break; }
+      if (S.deck.length + S.disc.length + S.P.reduce((a, p) => a + p.mh.length, 0) + (S.card && ['mshow', 'mrule', 'mplay'].includes(S.ph) ? 1 : 0) !== IDS.length * 2) { bad++; console.log('cards', S.ph, S.deck.length, S.disc.length); break; }
     }
     if (S.ph !== 'over') bad++; T.push(S.t / 3600); R.push(S.rd); MG.push(mgs); w[S.win]++; if (alive(S).length !== 1) bad++;
   }

@@ -1,7 +1,7 @@
 // 試合を動かす係。ホスト(と一人練習)は本物の計算をし、参加者は届いた状態から自分の操作ぶんを先読みする
 import { matchStep, command, viewFor, takeover, newMatch, alive } from '../sim/match.js';
 import { mgStep } from '../sim/mg/index.js'; import { NOIN } from '../sim/core.js';
-const STEP = 1 / 60, EARLY = new Set(['dash', 'jump', 'land', 'stop', 'num', 'lock', 'guard']);
+const STEP = 1 / 60, EARLY = new Set(['dash', 'jump', 'land', 'stop', 'num', 'lock', 'guard', 'chop', 'swing', 'helm', 'miss', 'foul', 'throw', 'punch']);
 const enc = o => JSON.stringify(o, (k, v) => typeof v === 'number' && v % 1 ? Math.round(v * 1000) / 1000 : v);
 const pos = m => m ? m.p.map(p => ({ x: p.x, y: p.y, z: p.z, f: p.f, v: p.v })) : null;
 export class Session {

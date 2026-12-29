@@ -8,10 +8,10 @@
 
 - `index.html` … 完成品。これ1つで動く
 - `src/sim/` … ルールとミニゲームの計算(画面と切り離してある)
-  - `match.js` 試合の進行 / `mg/*.js` ミニゲーム8種 / `mg/index.js` 名前・説明文の一覧
+  - `match.js` 試合の進行 / `mg/*.js` ミニゲーム12種 / `mg/index.js` 名前・説明文の一覧
 - `src/view/` … 見た目 / `src/net/` … 通信 / `src/audio/` … 音(すべて合成)
 - `tools/` … モデル(`chars.py`)、ロゴ(`logo.py`)、フォント(`fonts.py`)、カードの絵(`art.mjs`)を作る道具
-- `test/` … ルール検証(`match.mjs`)、有利さの計測(`balance.mjs`)、通信試験(`net.mjs`)など
+- `test/` … ルール検証(`match.mjs`)、有利さの計測(`balance.mjs`)、通信試験(`net.mjs`)、ある瞬間を撮る(`when.mjs`)、壊れた画素の検査(`nan.mjs`)など
 
 ## 作り直す
     npm install

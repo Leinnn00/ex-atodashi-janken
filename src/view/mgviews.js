@@ -1,11 +1,11 @@
 import { THREE, V3, C, toy, uni, canvasTex } from './engine.js'; import { MC, COL, G, vmat, faceMesh } from './chars.js'; import { mesh, glow, PAL, logoTex, lathe } from './studio.js'; import { HANDIMG, HANDNAME, HANDCOL, DISP } from './cards.js';
 import { define, Mini, PI, clamp, lerp, sm, rbox, flat } from './mini.js'; import { el, $, esc, setT, setH, tog, show, icon, pc } from './ui.js'; import { snd } from '../audio/audio.js'; import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import * as FL from '../sim/mg/floor.js'; import * as SU from '../sim/mg/sumo.js'; import * as LA from '../sim/mg/laser.js'; import * as ST from '../sim/mg/stop.js'; import * as UF from '../sim/mg/ufo.js'; import * as BO from '../sim/mg/bomb.js'; import * as DA from '../sim/mg/daru.js'; import * as RA from '../sim/mg/race.js'; import { TAU, HZ, READY } from '../sim/core.js';
-const W = () => toy({ color: '#f6f1ff', roughness: .3 }), N = c => toy({ color: c, roughness: .35 }); const g2 = (o, ...m) => { for (const q of m) o.add(q); return o; };
-const ring = (r, t, c, k, y = 0) => { const m = mesh(new THREE.TorusGeometry(r, t, 10, 96), glow(c, k), 0, y, 0, 0, 0); m.rotation.x = PI / 2; return m; };
-const stripes = (a, b, n = 16) => canvasTex(512, 64, g => { for (let i = -2; i < n; i++) { g.fillStyle = i % 2 ? a : b; g.beginPath(); const w = 512 / n; g.moveTo(i * w, 0); g.lineTo((i + 1) * w, 0); g.lineTo((i + 1) * w + 30, 64); g.lineTo(i * w + 30, 64); g.fill(); } }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping });
+export const W = () => toy({ color: '#f6f1ff', roughness: .3 }), N = c => toy({ color: c, roughness: .35 }); const g2 = (o, ...m) => { for (const q of m) o.add(q); return o; };
+export const ring = (r, t, c, k, y = 0) => { const m = mesh(new THREE.TorusGeometry(r, t, 10, 96), glow(c, k), 0, y, 0, 0, 0); m.rotation.x = PI / 2; return m; };
+export const stripes = (a, b, n = 16) => canvasTex(512, 64, g => { for (let i = -2; i < n; i++) { g.fillStyle = i % 2 ? a : b; g.beginPath(); const w = 512 / n; g.moveTo(i * w, 0); g.lineTo((i + 1) * w, 0); g.lineTo((i + 1) * w + 30, 64); g.lineTo(i * w + 30, 64); g.fill(); } }, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping });
 import { himg } from './cards.js';
-const place = (v, a, o) => { a.g.position.set(o.x, o.y, o.z); a.g.rotation.y = o.f; };
+export const place = (v, a, o) => { a.g.position.set(o.x, o.y, o.z); a.g.rotation.y = o.f; };
 
 // ============ 後出しフロア ============
 const MODE = ['勝て！', '負けろ！', 'あいこにしろ！'];
@@ -31,7 +31,7 @@ define('floor', {
   },
   event(v, e, m, a) { switch (e.y) { case 'wave': snd('flip'); break; case 'cmd': snd('cmd'); break; case 'drop': snd('drop'); v.shake = .4; break; case 'fall': snd('scream'); break; case 'hit': snd('bump'); if (a) v.fx.hit(a.g.position.x, .8, a.g.position.z, '#fff27a', .7); break; case 'dash': snd('dash'); if (a) v.fx.dust(a.g.position.x, 0, a.g.position.z, 5); break; case 'again': msg(v, '同時落下！', '落ちた人だけで もう一度'); snd('tie'); break; } }
 });
-export function msg(v, t, s = '', ms = 1400, c = '') { const e = el(`<div class="call big y ${c}" style="font-size:4.6em">${t}${s ? `<small style="font-size:.4em">${s}</small>` : ''}</div>`, v.h); (v.dy = v.dy || []).push([e, v.t + ms / 1000]); v.up.kill = v.up.kill || (v.up.push((dt, t) => { v.dy = (v.dy || []).filter(([q, u]) => t < u || (q.remove(), 0)); }), 1); }
+export function msg(v, t, s = '', ms = 1400, c = '') { const e = el(`<div class="call big ${/\b[rc]\b/.test(c) ? '' : 'y'} ${c}" style="font-size:4.6em">${t}${s ? `<small style="font-size:.4em">${s}</small>` : ''}</div>`, v.h); (v.dy = v.dy || []).push([e, v.t + ms / 1000]); v.up.kill = v.up.kill || (v.up.push((dt, t) => { v.dy = (v.dy || []).filter(([q, u]) => t < u || (q.remove(), 0)); }), 1); }
 
 // ============ ふちドンすもう ============
 define('sumo', {

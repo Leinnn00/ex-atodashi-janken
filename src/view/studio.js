@@ -11,10 +11,13 @@ export const glow = (col, k = 2) => new THREE.MeshBasicMaterial({ color: C(col).
 export const PAL = ['#ff4f79', '#ffc62e', '#1fd3c4', '#4a9bff'];
 const col = (g, c) => { const q = C(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = q.r; a[i * 3 + 1] = q.g; a[i * 3 + 2] = q.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); if (g.index) g = g.toNonIndexed(); g.deleteAttribute('uv'); return g; };
 // 観客: 色と動きの時間差だけ変えて並べる
-export function crowd(list) {
+export function alienGeo() {
   const bg = new THREE.SphereGeometry(1, 26, 18), bp = bg.attributes.position; for (let i = 0; i < bp.count; i++) { const y = bp.getY(i), t = (y + 1) / 2, r = .345 - .1 * t * t - .02 * Math.sin(t * 6.28); bp.setXYZ(i, bp.getX(i) * r, .02 + t * .8, bp.getZ(i) * r); } bg.computeVertexNormals(); const body = col(bg, '#ffffff');
   const P = [body]; for (const s of [-1, 1]) { const e = new THREE.SphereGeometry(.085, 10, 8); e.scale(1, 1.25, .5); e.translate(s * .115, .53, .265); P.push(col(e, '#fdfdff')); const q = new THREE.SphereGeometry(.05, 8, 6); q.scale(1, 1.3, .5); q.translate(s * .11, .53, .305); P.push(col(q, '#1c0f3a')); const a = new THREE.SphereGeometry(.075, 8, 6); a.scale(1, 1.7, 1); a.rotateZ(s * -.5); a.translate(s * .36, .42, .06); P.push(col(a, '#f2f2ff')); const h = new THREE.CylinderGeometry(.02, .02, .16, 6); h.rotateZ(-s * .35); h.translate(s * .13, .86, 0); P.push(col(h, '#e8e8ff')); const b = new THREE.SphereGeometry(.05, 8, 6); b.translate(s * .165, .95, 0); P.push(col(b, '#e8e8ff')); }
-  const g = mergeGeometries(P), m = toy({ vertexColors: true, roughness: .6, envMapIntensity: .8 }, { vh: 'attribute float ph; uniform float uHype,uBeat;', vb: `{ float t=uBeat+ph; float j=abs(sin(t))*(.04+.24*uHype); float w=transformed.y; transformed.x+=sin(t*.5+ph)*w*(.05+.08*uHype); transformed.y+=j; transformed.y*=1.+sin(t*2.)*.03; }`, uni: { uHype: hype, uBeat: beat } });
+  return mergeGeometries(P);
+}
+export function crowd(list) {
+  const g = alienGeo(), m = toy({ vertexColors: true, roughness: .6, envMapIntensity: .8 }, { vh: 'attribute float ph; uniform float uHype,uBeat;', vb: `{ float t=uBeat+ph; float j=abs(sin(t))*(.04+.24*uHype); float w=transformed.y; transformed.x+=sin(t*.5+ph)*w*(.05+.08*uHype); transformed.y+=j; transformed.y*=1.+sin(t*2.)*.03; }`, uni: { uHype: hype, uBeat: beat } });
   m.onBeforeCompile = (f => (s, r) => { f(s, r); })(m.onBeforeCompile);
   const o = new THREE.InstancedMesh(g, m, list.length), ph = new Float32Array(list.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(); const CC = ['#ff7b9c', '#ffd45e', '#6fe8d8', '#7fb8ff', '#c69bff', '#ffa56b', '#9be86f', '#ffe9f2'];
   list.forEach(([x, y, z, r, s], i) => { ph[i] = (i * 2.399) % 6.283; M.compose(V3(x, y, z), q.setFromAxisAngle(V3(0, 1, 0), r), V3(s, s * (1 + (i * 37 % 10) * .025), s)); o.setMatrixAt(i, M); o.setColorAt(i, C(CC[(i * 7 + (i >> 3)) % 8])); }); g.setAttribute('ph', new THREE.InstancedBufferAttribute(ph, 1)); o.frustumCulled = false; return o;

@@ -1,7 +1,8 @@
 import { READY, END, NOIN, trimEv, ev } from '../core.js';
 import floor from './floor.js'; import sumo from './sumo.js'; import laser from './laser.js'; import stop from './stop.js';
 import ufo from './ufo.js'; import bomb from './bomb.js'; import daru from './daru.js'; import race from './race.js';
-const M = { floor, sumo, laser, stop, ufo, bomb, daru, race };
+import chop from './chop.js'; import pico from './pico.js'; import disc from './disc.js'; import hide from './hide.js';
+const M = { floor, sumo, laser, stop, ufo, bomb, daru, race, chop, pico, disc, hide };
 export const IDS = Object.keys(M);
 export const INFO = {
   floor: { n: '後出しフロア', r: 'あとだしフロア', h: ['司会が出した手に「勝つ」パネルへ急げ！', '時間切れで まちがったパネルは落ちる'], k: [['移動', 'mv'], ['たいあたり', 'a']], b: '次の手が すこし早く見える', col: '#ff5a7a', len: '落ちた人の負け' },
@@ -12,6 +13,10 @@ export const INFO = {
   bomb: { n: '時限バクダン', r: 'じげんバクダン', h: ['バクダンを持ったら さわって押しつけろ！', '爆発まで 誰が持つ？'], k: [['移動', 'mv'], ['ダッシュ', 'a']], b: '残り秒数が 見える', col: '#ff4a3d', len: '爆発した人の負け' },
   daru: { n: 'だるまさんロボ', r: '', h: ['ロボが目を閉じている間に 進め！', '見られている時に動くと 吹き飛ぶ'], k: [['走る(押しっぱなし)', 'a']], b: '振り向く直前に 警報が鳴る', col: '#3b8cff', len: '最後まで残った人の負け' },
   race: { n: 'ホバーダッシュ', r: '', h: ['宇宙コースを かっ飛ばせ！', '壁はよけて 低い柵はとびこえる'], k: [['左右', 'lr'], ['ジャンプ', 'a']], b: 'ロケットスタート', col: '#16b4e8', len: '最後にゴールした人の負け' },
+  chop: { n: '首トン！', r: 'くびトン', h: ['走りつづけて 相手の後ろに回り込み 首トン！', '正面から打つと はじかれて 背中を見せてしまう'], k: [['左右で曲がる', 'lr'], ['ブレーキ', 'dn'], ['首トン', 'a']], b: '1回だけ 変わり身の術！ 打たれても 丸太を残して逃げる', col: '#7a4dff', len: '最初に気絶した人の負け' },
+  pico: { n: 'たたいてかぶって', r: '', h: ['じゃんけんに勝ったら すぐたたけ！', '負けたら すぐかぶれ！　あいこは さわるな'], k: [['かぶる', 'lt'], ['たたく', 'rt']], b: '負けた時 ヘルメットが少し遅れても 間に合う', col: '#ff6a2e', len: '頭をたたかれた人の負け' },
+  disc: { n: 'はねかえりディスク', r: '', h: ['ディスクを投げて当てろ！ 壁ではねかえるぞ', '投げたら手ぶら。もどったら 正面でキャッチ'], k: [['移動', 'mv'], ['投げる / ダッシュ', 'a']], b: '投げたディスクが 相手の方へ 曲がっていく', col: '#00b3d6', len: '最初に当たった人の負け' },
+  hide: { n: 'まぎれてパンチ', r: '', h: ['みんな同じ姿！ 相手を見抜いて なぐれ', '人ちがいをすると 自分の居場所がバレる'], k: [['移動', 'mv'], ['パンチ', 'a']], b: '始まってすぐ 相手が少しの間 光って見える', col: '#46b83c', len: '最初になぐられた人の負け' },
 };
 export function mgInit(id, seed, act, trig) {
   const m = { id, t: 0, c: 0, st: 0, et: 0, rs: seed | 0, ev: [], en: 0, lose: -1, trig, n: act.length, p: act.map((i, k) => ({ i, k, tr: i === trig ? 1 : 0, n: -1 })) };

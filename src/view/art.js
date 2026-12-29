@@ -7,3 +7,7 @@ export { default as ufo } from '../../assets/img/art_ufo.webp';
 export { default as bomb } from '../../assets/img/art_bomb.webp';
 export { default as daru } from '../../assets/img/art_daru.webp';
 export { default as race } from '../../assets/img/art_race.webp';
+export { default as chop } from '../../assets/img/art_chop.webp';
+export { default as pico } from '../../assets/img/art_pico.webp';
+export { default as disc } from '../../assets/img/art_disc.webp';
+export { default as hide } from '../../assets/img/art_hide.webp';

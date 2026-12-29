@@ -52,10 +52,10 @@ kbd{display:inline-grid;place-items:center;min-width:1.75em;height:1.75em;paddin
 #win .cr{position:absolute;left:50%;top:2.5%;transform:translateX(-50%);text-align:center}#win .cr b{font-size:4.6em;display:block;white-space:nowrap}#win .cr span{font:400 1.7em var(--d)}#win .bar{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);display:flex;gap:1em}#win .bar .btn{font-size:1.3em}
 .pad{position:absolute;inset:auto 0 0 0;height:50%;pointer-events:none}.pad .stk{position:absolute;left:2.2em;bottom:2.2em;width:9em;height:9em;border-radius:50%;background:#ffffff26;border:.2em solid #ffffff77;pointer-events:auto;touch-action:none}.pad .stk i{position:absolute;left:50%;top:50%;width:4em;height:4em;margin:-2em;border-radius:50%;background:#ffffffcc;box-shadow:0 .2em .6em #0006}.pad .ab{position:absolute;right:2.4em;bottom:2.8em;width:7em;height:7em;border-radius:50%;background:#ff3f63d9;border:.3em solid #fff;pointer-events:auto;touch-action:none;display:grid;place-items:center;font:400 1em var(--d)}
 
-.call.hi{top:24%;font-size:5.6em}
+.call.hi{top:24%;font-size:5.6em}.call.lo{top:84%}
 .btn,.chip,#hud .rd,#hud .msg,#rule .bn em{font-family:var(--b);font-weight:900}.btn{letter-spacing:.02em}
 
-.call{top:57%}.call.hi{top:23%}
+.call{top:57%}.call.hi{top:23%}.call.lo{top:84%}
 #hud .msg{overflow:hidden;padding-bottom:.85em;top:2.6%}#hud .msg .tb{background:#ffffff2e}
 .tb{position:absolute;left:0;right:0;bottom:0;height:.5em;background:#d9d2f3}.tb i{display:block;height:100%;transform-origin:0 50%}
 #rs .band{top:24%}#rs .band b{font-size:3.4em}
