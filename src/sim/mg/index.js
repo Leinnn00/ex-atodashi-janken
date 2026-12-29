@@ -5,7 +5,7 @@ import chop from './chop.js'; import pico from './pico.js'; import disc from './
 const M = { floor, sumo, laser, stop, ufo, bomb, daru, race, chop, pico, disc, hide };
 export const IDS = Object.keys(M);
 export const INFO = {
-  floor: { n: '後出しフロア', r: 'あとだしフロア', h: ['司会の手を見て 指示どおりの手のパネルへ急げ！', '指示は <i class="fm" style="--k:#ff3f63">勝て！</i><i class="fm" style="--k:#8a5dff">負けろ！</i><i class="fm" style="--k:#12bfa5">あいこ！</i> の3種類', '時間切れで ほかのパネルは落ちる'], k: [['移動', 'mv'], ['たいあたり', 'a']], b: '司会の手と指示が すこし早く見える', col: '#ff5a7a', len: '落ちた人の負け' },
+  floor: { n: '後出しフロア', r: 'あとだしフロア', h: ['司会の手を見て 指示どおりの手のパネルへ急げ！', '指示は <i class="fm" style="--k:#ff3f63">勝て！</i><i class="fm" style="--k:#8a5dff">負けろ！</i><i class="fm" style="--k:#12bfa5">あいこ！</i> の3種類', '時間切れで ほかは落ちる。穴に出ても負け'], k: [['移動', 'mv'], ['たいあたり', 'a']], b: '司会の手と指示が すこし早く見える', col: '#ff5a7a', len: '落ちた人の負け' },
   sumo: { n: 'ふちドンすもう', r: '', h: ['ダッシュでぶつかって 場外へ押し出せ！', '足場は どんどん小さくなる'], k: [['移動', 'mv'], ['ダッシュ', 'a']], b: '押されても ふんばりがきく', col: '#ff9a2e', len: '最初に落ちた人の負け' },
   laser: { n: 'レーザーなわとび', r: '', h: ['ピンクの光は とんでかわす！', '高い水色の光が来たら とばない！'], k: [['移動', 'mv'], ['ジャンプ', 'a']], b: 'バリアつき！ レーザーに1回当たっても セーフ', col: '#ff4fb0', len: '最初に当たった人の負け' },
   stop: { n: 'ピタッとストップ', r: '', h: ['目標の秒数ぴったりで 止めろ！', 'タイマーは途中で消える。同点なら後出しの勝ち'], k: [['止める', 'a']], b: 'タイマーが 2秒長く見える', col: '#29c9a7', len: '一番ずれた人の負け' },

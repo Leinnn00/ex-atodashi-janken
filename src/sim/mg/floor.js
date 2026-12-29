@@ -4,7 +4,7 @@ export const COL = 4, ROW = 3, SZ = 2.7;
 export const tx = c => (c % COL - (COL - 1) / 2) * SZ, tz = c => (Math.floor(c / COL) - (ROW - 1) / 2) * SZ;
 export const tileAt = (x, z) => clamp(Math.floor(x / SZ + COL / 2), 0, COL - 1) + COL * clamp(Math.floor(z / SZ + ROW / 2), 0, ROW - 1);
 const HX = COL * SZ / 2 - .35, HZ_ = ROW * SZ / 2 - .35;
-export const SHOW = 54, LEAD = 21, DROP = 70;
+export const SHOW = 54, LEAD = 21, DROP = 70, HOLE = 6, BACK = 54;   // 時間切れから HOLE コマで穴になり、BACK でパネルが戻り始め、DROP で次の回
 const LIM = [186, 148, 118, 96, 82, 71, 63, 57, 52, 48, 45, 42, 40];
 export const want = m => m.md === 0 ? winOf(m.h) : m.md === 1 ? loseOf(m.h) : m.h;
 function wave(m) {
@@ -21,7 +21,7 @@ export default {
   },
   step(m, inp) {
     if (m.st === 1) m.wt++;
-    const t0 = SHOW + m.lim;
+    const t0 = SHOW + m.lim, P0 = m.p.map(p => [p.x, p.z]);
     if (m.wt === SHOW) ev(m, 'cmd', -1, { h: m.h, md: m.md });
     if (m.wt === t0) {
       const w = want(m); ev(m, 'drop', -1, { w });
@@ -41,11 +41,20 @@ export default {
     }
     bump(m.p.filter(p => !p.fl), .46, (a, b, nx, nz) => {
       const s = (a.d ? 1 : 0) - (b.d ? 1 : 0);
-      if (s) { const t = s > 0 ? b : a, k = s * 5; t.vx += nx * k; t.vz += nz * k; (s > 0 ? a : b).d = 0; ev(m, 'hit', t.i); }
+      if (s) { const t = s > 0 ? b : a, k = s * 7; t.vx += nx * k; t.vz += nz * k; (s > 0 ? a : b).d = 0; ev(m, 'hit', t.i); }
     });
+    // 時間切れのあと: 残ったパネルから穴の上へ出たら落ちる。もう誰かが落ちていれば勝負はついているので、ふちで止まる
+    if (m.wt >= t0 && (m.wt >= t0 + HOLE || m.p.some(p => p.fl))) {
+      const w = want(m), end = m.st !== 1 || m.wt >= t0 + BACK - 1 || m.p.some(p => p.fl);
+      m.p.forEach((p, k) => {
+        if (p.safe || p.fl || m.sy[tileAt(p.x, p.z)] === w) return;
+        if (!end) { p.fl = 1; p.vy = 0; p.d = 0; ev(m, 'fall', p.i); return; }
+        const [x, z] = P0[k]; if (m.sy[tileAt(p.x, z)] === w) { p.z = z; p.vz = 0; } else if (m.sy[tileAt(x, p.z)] === w) { p.x = x; p.vx = 0; } else { p.x = x; p.z = z; p.vx = p.vz = 0; }
+      });
+    }
     if (m.st !== 1) return;
-    if (m.wt === t0 + 48) {
-      const F = m.p.filter(p => p.fl); 
+    if (m.wt === t0 + BACK - 1) {
+      const F = m.p.filter(p => p.fl);
       const L = sole(m, F); if (L) return finish(m, L);
     }
     if (m.wt >= t0 + DROP) {
@@ -55,6 +64,12 @@ export default {
   },
   bot(m, p, b) {
     if (m.st !== 1 || p.safe) return { x: 0, y: 0, b: 0 };
+    // 時間切れのあとは 今いるパネルから動かない。同じパネルに相手がいれば たまに体当たり
+    if (m.wt >= SHOW + m.lim - 3 && m.sy[tileAt(p.x, p.z)] === want(m)) {
+      const c = tileAt(p.x, p.z), dx = tx(c) - p.x, dz = tz(c) - p.z, q = m.p.find(q => q !== p && !q.safe && !q.fl && hyp(q.x - p.x, q.z - p.z) < 1.5);
+      if (q && m.wt > SHOW + m.lim + 8 && !p.cd && b.rnd() < .02) { const l = hyp(q.x - p.x, q.z - p.z) || 1; return { x: (q.x - p.x) / l, y: -(q.z - p.z) / l, b: 1 }; }
+      return hyp(dx, dz) > .5 ? { x: clamp(dx, -1, 1), y: clamp(-dz, -1, 1), b: 0 } : { x: 0, y: 0, b: 0 };
+    }
     if (b.w !== m.w) { b.w = m.w; b.r = (p.tr ? -LEAD : 0) + 17 + 15 * b.rnd() + (m.md ? 11 + 11 * b.rnd() : 3) - Math.min(8, m.w * .8); b.err = b.rnd() < .02 + m.w * .009 + (m.md ? .03 : 0); b.tg = -1; b.ox = (b.rnd() - .5) * 1.3; b.oz = (b.rnd() - .5) * 1.3; }
     if (m.wt < SHOW + b.r) return { x: Math.sin(m.t * .03 + p.i * 2) * .3, y: Math.cos(m.t * .025 + p.i) * .3, b: 0 };
     if (b.tg < 0) {
