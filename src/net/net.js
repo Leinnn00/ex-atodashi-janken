@@ -1,7 +1,7 @@
 // 通信: まず直接接続(WebRTC)を試し、だめなら中継(Supabase Realtime)に切り替える。
 // 部屋を作った人(ホスト)に全員がつながる星形。
 import { Peer } from 'peerjs'; import { createClient } from '@supabase/supabase-js';
-export const VER = 'exj1'; const PRE = 'exjanken-', AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', LEN = 5;
+export const VER = 'exj2'; const PRE = 'exjanken-', AB = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', LEN = 5;
 export const clean = s => [...String(s).toUpperCase().normalize('NFKC')].filter(c => AB.includes(c)).join('').slice(0, LEN);
 const code = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => AB[b % AB.length]).join('');
 const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }];
