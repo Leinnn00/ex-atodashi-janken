@@ -10,7 +10,7 @@ function dizzy() { const g = new THREE.Group(), s = new THREE.Shape(); for (let 
 const pop = (v, a, t, c = '#fff', ms = 900) => { const p = V3().copy(a.g.position); const h = 2.1; if (a.up) p.addScaledVector(a.up, h); else p.y += h; p.project(v.E.cam); if (p.z > 1) return; const e = el(`<div class="call big" style="font-size:2.7em;color:${c};left:${(p.x * .5 + .5) * 100}%;top:${(-p.y * .5 + .5) * 100}%">${t}</div>`, v.h); setTimeout(() => e.remove(), ms); };
 
 // ============ 首トン！ ============
-const X = V3(), Y = V3(), Z = V3(), M4 = new THREE.Matrix4();
+const X = V3(), Y = V3(), Z = V3(), M4 = new THREE.Matrix4(), K1 = new THREE.Color();
 const seat = (q, up, fw) => { Y.copy(up).normalize(); Z.copy(fw).addScaledVector(Y, -Z.copy(fw).dot(Y)).normalize(); X.crossVectors(Y, Z); return q.setFromRotationMatrix(M4.makeBasis(X, Y, Z)); };
 define('chop', {
   build(v, s) {
@@ -45,17 +45,18 @@ define('chop', {
     v.A.forEach(a => { a.up = V3(0, 1, 0); a.fw = null; });
   },
   frame(v, m, dt) {
-    const x = v.x, c = m.c + (m.st === 1 ? v.sess.alpha - 1 : 0), R = CH.radius(c, m.n), al = m.ast ?? m.st, B = CH.back(m.c), any = m.p.some(p => p.i === v.me && p.tr); v.st.scale.setScalar(R); const lose = al === 2 ? m.p.find(p => p.i === m.lose) : null;
+    const x = v.x, c = m.c + (m.st === 1 ? v.sess.alpha - 1 : 0), R = CH.radius(c, m.n), al = m.ast ?? m.st, B = CH.back(m.c), any = m.p.some(p => p.i === v.me && p.tr && !p.out && !p.safe); v.st.scale.setScalar(R); const lose = al === 2 ? m.p.find(p => p.i === m.lose) : null;
     m.p.forEach((p, k) => {
       const a = v.A[k], o = v.at(v.sess, m, k); a.up.set(o.x, o.y, o.z).normalize(); const h = X.set(p.a, p.b, p.c); a.fw = a.fw ? a.fw.lerp(h, ex(20, dt)).normalize() : h.clone(); a.g.position.copy(a.up).multiplyScalar(R); seat(a.g.quaternion, a.up, a.fw); a.gy = a.g.position.y; a.ct = Math.max(0, (a.ct || 0) - dt);
       const ko = lose === p; if (ko) a.play('faint').face('hurt'); else if (al === 2) a.play(p.i === lose?.by ? (m.et < 40 ? 'chop' : 'win') : 'win', 1).face('happy'); else if (m.st === 0) a.play('ready').face('mad'); else if (p.sn) a.play('stun').face('hurt'); else if (a.ct > 0) a.play('chop', 1 - a.ct / .42).face('mad'); else a.play('run', clamp(p.s / 4.6, .35, 1.15)).face(p.bo ? 'happy' : 'n'); a.rate = a.ct > 0 || ko ? 34 : 16;
       if (p.safe) { a.play('win').face('happy'); } if (p.bo && Math.random() < .5) v.fx.add({ k: 'spark', x: a.g.position.x + a.up.x * .1, y: a.g.position.y + a.up.y * .1, z: a.g.position.z + a.up.z * .1, s: .35, s1: .05, l: .3, col: '#fff27a', add: 1, em: 2 });
       a.tagy = ko ? -.9 : 0; a.hidetag = p.i === v.me && m.st === 1 && m.c > 90 || a.up.dot(Z.copy(v.E.cam.position).sub(a.g.position).normalize()) < .02;
       // 背後の「決まる範囲」を足もとに出す
-      const f = v.fan[k], see = m.st === 1 && al !== 2 && p.i !== v.me && !p.safe; f.visible = see; if (see) { f.position.copy(a.g.position); f.quaternion.copy(a.g.quaternion); f.material.uniforms.b.value = any ? -2 : -B; f.material.uniforms.r.value = R; f.material.uniforms.k.value = .8; }
+      const f = v.fan[k], see = m.st === 1 && al !== 2 && p.i !== v.me && !p.safe; f.visible = see; if (see) { f.position.copy(a.g.position); f.quaternion.copy(a.g.quaternion); f.material.uniforms.b.value = -B; f.material.uniforms.r.value = R; f.material.uniforms.k.value = .8; }
     });
     // 足あと
-    let n = 0; const Q = new THREE.Quaternion(); m.p.forEach((p, k) => { const L = p.ft, col = C(COL[v.A[k].k]); for (let i = 0; i + 2 < L.length && n < 120; i += 3) { Y.set(L[i], L[i + 1], L[i + 2]).normalize(); const P = Y.clone(), nx = i + 3 < L.length ? V3(L[i + 3], L[i + 4], L[i + 5]) : v.A[k].up.clone(), age = i / Math.max(3, L.length), fw = nx.sub(P); if (fw.lengthSq() < 1e-6) continue; seat(Q, P, fw); const side = (Math.floor(m.c / CH.STEP) - (L.length - i) / 3) % 2 ? 1 : -1; P.multiplyScalar(R + .012).addScaledVector(X, side * .13); const s = Math.min(1, .25 + (L.length === CH.LIFE * 3 ? i / 18 : 1)); M4.compose(P, Q, V3(s, s, s)); v.ft.setMatrixAt(n, M4); v.ft.setColorAt(n, col); n++; } }); v.ft.count = n; v.ft.instanceMatrix.needsUpdate = true; v.ft.instanceColor.needsUpdate = true;
+    let n = 0; const Q = new THREE.Quaternion(); m.p.forEach((p, k) => { const L = p.ft, col = C(COL[v.A[k].k]); for (let i = 0; i + 2 < L.length && n < 120; i += 3) { Y.set(L[i], L[i + 1], L[i + 2]).normalize(); const P = Y.clone(), nx = i + 3 < L.length ? V3(L[i + 3], L[i + 4], L[i + 5]) : v.A[k].up.clone(), age = i / Math.max(3, L.length), fw = nx.sub(P); if (fw.lengthSq() < 1e-6) continue; seat(Q, P, fw); const side = (Math.floor(m.c / CH.STEP) - (L.length - i) / 3) % 2 ? 1 : -1; P.multiplyScalar(R + .012).addScaledVector(X, side * .13); const s = Math.min(1, .25 + (L.length === CH.LIFE * 3 ? i / 18 : 1)); M4.compose(P, Q, V3(s, s, s)); v.ft.setMatrixAt(n, M4); v.ft.setColorAt(n, any && p.i !== v.me && m.st === 1 ? K1.copy(col).multiplyScalar(1.25 + .75 * Math.max(0, Math.sin(v.t * 7 - i * .28)) ** 3) : col); n++;   // 自分がボーナス持ちなら、乗ると速くなる足あとが光って流れる
+      } }); v.ft.count = n; v.ft.instanceMatrix.needsUpdate = true; v.ft.instanceColor.needsUpdate = true;
     // カメラ: 自分の背中を少し上から追う。決着したら横から二人を見る
     const me = v.A.find(a => a.i === v.me) || v.A.find(a => a.tr) || v.A[0], mp = m.p.find(p => p.i === me.i); let up = me.up.clone(), fw = me.fw.clone(), P = V3(), L = V3(), fov = 50;
     if (lose) { const a = v.A.find(q => q.i === m.lose), b = v.A.find(q => q.i === lose.by) || a, t = sm(6, 70, m.et), mid = a.g.position.clone().lerp(b.g.position, .35), u = a.up, rt = V3().crossVectors(a.fw, u).normalize(); P.copy(mid).addScaledVector(rt, lerp(3.9, 3.2, t)).addScaledVector(u, 2.5).addScaledVector(a.fw, 1.3); L.copy(mid).addScaledVector(u, 1.25); up = u.clone(); fov = 46; v.camk = 7; }
@@ -63,16 +64,16 @@ define('chop', {
     v.cup.lerp(up, lose ? ex(7, dt) : 1).normalize(); v.look(P.toArray(), L.toArray(), fov);
     { const u = me.up, r = V3().crossVectors(me.fw, u), t = me.g.position; v.sunl.target.position.copy(t); v.sunl.position.copy(t).addScaledVector(u, 11).addScaledVector(r, 5).addScaledVector(me.fw, -3); }
     // 近くの敵への矢印と、背後の気配
-    let near = null, nd = 99, dg = 0; if (al === 1 && mp && !mp.safe && mp.i === v.me) for (const o of m.p) { if (o === mp || o.safe || o.out) continue; const t = CH.toward(mp, o, R), f = mp.a * t.x + mp.b * t.y + mp.c * t.z, u = CH.toward(o, mp, R), g = o.a * u.x + o.b * u.y + o.c * u.z; if ((f < -.2 || o.tr) && g > .45 && t.d < 3.1) dg = Math.max(dg, 1 - t.d / 3.6); if (f > -.1 && t.d < nd) { nd = t.d; near = { t, a: v.A.find(q => q.i === o.i) }; } }
+    let near = null, nd = 99, dg = 0; if (al === 1 && mp && !mp.safe && mp.i === v.me) for (const o of m.p) { if (o === mp || o.safe || o.out) continue; const t = CH.toward(mp, o, R), f = mp.a * t.x + mp.b * t.y + mp.c * t.z, u = CH.toward(o, mp, R), g = o.a * u.x + o.b * u.y + o.c * u.z; if (f < -.2 && g > .45 && t.d < 3.1) dg = Math.max(dg, 1 - t.d / 3.6); if (f > -.1 && t.d < nd) { nd = t.d; near = { t, a: v.A.find(q => q.i === o.i) }; } }
     v.ar.visible = !!near && nd > 2.6; if (v.ar.visible) { const u = me.up; v.ar.position.copy(me.g.position).addScaledVector(V3(near.t.x, near.t.y, near.t.z), 1.05).addScaledVector(u, .06); seat(v.ar.quaternion, u, V3(near.t.x, near.t.y, near.t.z)); v.ar.material.color.set(COL[near.a.k]).multiplyScalar(1.5); v.ar.material.opacity = .9; v.ar.scale.setScalar(1.1 + Math.sin(v.t * 8) * .08); }
     v.dg.style.opacity = (x.dg = lerp(x.dg || 0, dg ? .45 + dg * .55 : 0, ex(9, dt))).toFixed(2); if (dg && (x.hb -= dt) < 0) { x.hb = .62 - dg * .3; snd('heart'); }
     v.dz.visible = !!lose && m.et > 14; if (v.dz.visible) { const a = v.A.find(q => q.i === m.lose); v.dz.position.copy(a.g.position).addScaledVector(a.up, .75).addScaledVector(a.fw, .95); seat(v.dz.quaternion, a.up, a.fw); v.dz.tick(v.t); }
-    if (al === 1) m.p.forEach(p => { if (p.tr) v.stat(p.i, '正面もOK'); }); v.chip(m.st !== 1 ? '' : m.c > CH.SUD[1] - 90 ? '<span style="color:#ff8a8a">どこからでも 決まる！</span>' : m.c > CH.SUD[0] ? '<span style="color:#ffcf5a">横からでも 決まる！</span>' : any ? 'どこからでも 首トン！' : (q => q.length ? `${q.length === 1 ? esc(v.A.find(a => a.i === q[0].i).nm) : 'ボーナスの人'} は 正面からも打ってくる！ 同時に打って はじこう` : 'うしろから 首トン！')(m.p.filter(p => p.tr && !p.out && !p.safe)));
+    if (al === 1) m.p.forEach(p => { if (p.tr) v.stat(p.i, p.bo ? '加速中！' : '足あと加速'); }); v.chip(m.st !== 1 ? '' : m.c > CH.SUD[1] - 90 ? '<span style="color:#ff8a8a">どこからでも 決まる！</span>' : m.c > CH.SUD[0] ? '<span style="color:#ffcf5a">横からでも 決まる！</span>' : 'うしろから 首トン！');
   },
   event(v, e, m, a) {
     const p = a?.g.position, u = a?.up; switch (e.y) {
       case 'chop': if (a) a.ct = .42; if (e.p === v.me || (a && a.up.dot(v.x.u || a.up) > .5)) snd('whiff'); break;
-      case 'track': if (e.p === v.me) { snd('track'); if (!v.x.tk) { v.x.tk = 1; msg(v, '<span style="font-size:.42em">足あとの上は スピードアップ！</span>', '', 1300, 'lo'); } } break;
+      case 'track': if (e.p === v.me) { snd('track'); if (!v.x.tk) { v.x.tk = 1; msg(v, '<span style="font-size:.42em">足あとの上は 速く走れる！</span>', '', 1300, 'lo'); } } break;
       case 'clash': { const b = v.A.find(q => q.i === e.q); if (!a || !b) break; const q = p.clone().lerp(b.g.position, .5).addScaledVector(u, .8); v.fx.hit(q.x, q.y, q.z, '#fff27a', .9); snd('kin'); if (e.p === v.me || e.q === v.me) { v.shake = .5; msg(v, e.p === v.me ? '<span style="font-size:.7em">はじかれた！</span>' : '<span style="font-size:.7em">はじいた！ 今だ！</span>', '', 900, e.p === v.me ? 'hi r' : 'hi c'); } break; }
       case 'ton': { if (!a) break; const q = p.clone().addScaledVector(u, .95); v.fx.hit(q.x, q.y, q.z, '#ff7ab0', 1.15); v.shake = .6; a.flash = 1; snd('ton'); const b = v.A.find(q => q.i === e.by); if (b) b.ct = Math.max(b.ct || 0, .3); clr(v); msg(v, '首トン！', b ? `${esc(b.nm)} → ${esc(a.nm)}` : '', 1500, 'hi'); break; }
       case 'again': msg(v, '相打ち！', 'やられた人だけで 続行'); break;
