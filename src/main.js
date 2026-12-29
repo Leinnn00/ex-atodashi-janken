@@ -88,12 +88,12 @@ function draw() {
 function startOnline() { const P = G.lob.P; if (P.length < 2 || !P.every(p => p.rdy)) return; const pl = P.map(p => ({ name: p.name, ch: p.ch })), links = new Map(); P.forEach((p, i) => { p.seat = i; if (p.link) links.set(i, p.link); }); G.ses = new Session({ role: 'host', me: 0, players: pl, seed: (Math.random() * 2 ** 31) | 0, links }); P.forEach((p, i) => p.link?.tell({ t: 'start', me: i, P: pl })); later('game'); }
 function join(c) {
   wait('部屋に入っています'); G.isHost = false; G.lob = { P: [], you: 0 };
-  G.net = new Net({ state: m => setT($('#wm'), m), open: l => { G.link = l; l.tell({ t: 'hi', v: VER, uid, name: G.me.name, ch: G.me.ch }); }, fail: bad, lost: () => { bad(G.sc === 'game' ? '部屋を作った人との接続が切れました' : '部屋が閉じられました'); }, msg: (l, o) => {
+  G.net = new Net({ state: m => setT($('#wm'), m), open: l => { G.link = l; l.tell({ t: 'hi', v: VER, uid, name: G.me.name, ch: G.me.ch }); }, fail: bad, lost: () => { if (G.sc === 'game') bad('部屋を作った人との接続が切れました', '試合が中断しました'); else bad('部屋を作った人が部屋を出ました', '部屋が閉じられました'); }, msg: (l, o) => {
     switch (o.t) { case 'no': G.net.close(); bad(o.m); break; case 'lob': { const f = !$('#lobby') && G.next?.[0] !== 'lobby'; if (o.P.length > (G.lob.P?.length || 0) && !f) snd('join'); G.lob.P = o.P.map(p => ({ name: String(p.name).slice(0, 8), ch: KIND.includes(p.ch) ? p.ch : 'sora', rdy: !!p.rdy, host: !!p.host })); G.lob.you = o.you; if (f && G.sc !== 'win') { closeModal(); later('lobby'); } else draw(); break; }
       case 'start': closeModal(); G.ses = new Session({ role: 'client', me: o.me, link: l }); G.wantGame = 1; break; case 's': if (G.ses?.role === 'client') { G.ses.onSnap(o); if (G.wantGame) { G.wantGame = 0; later('game'); } } break; case 'lobby': G.ses = null; later('lobby'); break; }
   } }); G.net.join(c);
 }
-function bad(m) { G.next = null; cover(false); if (G.net) { G.net.close(1); G.net = null; } const was = G.sc; if (was !== 'title') { later('title'); } modal(`<h2>つながりませんでした</h2><p>${esc(m)}</p><div class="rw"><button class="btn">わかりました</button></div>`, { button: () => { snd('pick'); closeModal(); } }); if (was !== 'title') $('#modal').dataset.keep = 1; }
+function bad(m, h = 'つながりませんでした') { G.next = null; cover(false); if (G.net) { G.net.close(1); G.net = null; } const was = G.sc; if (was !== 'title') { later('title'); } modal(`<h2>${h}</h2><p>${esc(m)}</p><div class="rw"><button class="btn">わかりました</button></div>`, { button: () => { snd('pick'); closeModal(); } }); if (was !== 'title') $('#modal').dataset.keep = 1; }
 function quit() { G.net?.close(); G.net = null; closeModal(); if (G.sc !== 'title') later('title'); }
 function endGame() { if (G.scene && G.scene !== 'table') G.scene.end(); tb.close(); G.scene = null; G.ses = null; In.game.active = false; $('#rule')?.remove(); $('#rs')?.remove(); }
 // ---- 遊び方・設定・一時停止 ----
