@@ -105,7 +105,7 @@ define('pico', {
   },
   frame(v, m, dt) {
     // 振り下ろしの見た目は独自の時計で進める(判定が一瞬の回でも 当たってから潰れる)
-    const x = v.x; m.p.forEach((p, k) => { x.tm[k] = p.a === 2 || p.a === 3 ? x.tm[k] + dt * 60 : 0; }); x.q = x.q.filter(e => { if (x.tm[m.p.findIndex(q => q.i === e.by)] < 6 && (e.w = (e.w || 0) + dt) < .3) return 1; v.d.event(v, { ...e, dl: 1 }, m, v.A.find(a => a.i === e.p)); return 0; });
+    const x = v.x; m.p.forEach((p, k) => { x.tm[k] = p.a === 2 || p.a === 3 ? x.tm[k] + dt * 60 : 0; }); x.q = x.q.filter(e => { if (e.y === 'again') { if (x.q.some(q => q.y !== 'again') || (e.w = (e.w || 0) + dt) < .4) return 1; v.d.event(v, { ...e, dl: 1 }, m); return 0; } if (x.tm[m.p.findIndex(q => q.i === e.by)] < 6 && (e.w = (e.w || 0) + dt) < .3) return 1; v.d.event(v, { ...e, dl: 1 }, m, v.A.find(a => a.i === e.p)); return 0; });
     const al = (m.ast ?? m.st) === 2 && x.q.length ? 1 : m.ast ?? m.st, open = m.st > 0 && m.k > 0 && m.r > 0, L = SPOT[m.n], Q = new THREE.Quaternion(), bl = PI_.beatLen(m.r || 1), beat = m.st === 1 && m.k === 0 ? clamp((m.rt - 1) / bl, 0, 3) % 1 : 0;
     m.p.forEach((p, k) => {
       const a = v.A[k], o = v.S[k], ko = al === 2 && m.lose === p.i, t = x.tm[k], swing = p.a === 2 || p.a === 3; let tx = o.x, tz = o.z, f = o.f, kk = 9;
@@ -130,12 +130,12 @@ define('pico', {
     const W0 = m.n === 2 ? 0 : m.n === 3 ? .9 : 1.7, q = al === 2 ? v.A.find(a => a.i === m.lose) : null; v.camk = q ? 5 : 6; if (q) v.look([q.g.position.x * .75, 2.3, q.g.position.z + 5.6], [q.g.position.x * .92, 1.15, q.g.position.z], 40); else v.look([0, 2.75 + W0 * .3, 7.0 + W0 * 1.5], [0, 1.18 + (m.n === 2 ? .1 : 0), -.4], 42);
   },
   event(v, e, m, a) {
-    const p = a?.g.position, k = m.p.findIndex(q => q.i === e.p); if ((e.y === 'pico' || e.y === 'block') && !e.dl) { v.x.q.push({ ...e }); return; } switch (e.y) {
+    const p = a?.g.position, k = m.p.findIndex(q => q.i === e.p); if ((e.y === 'pico' || e.y === 'block' || e.y === 'again') && !e.dl) { v.x.q.push({ ...e }); return; } switch (e.y) {
       case 'beat': snd('beat'); break; case 'pon': snd('pon'); v.shake = .22; break; case 'swing': snd('whiff'); a?.punch(3); break; case 'helm': snd('wear'); a?.punch(-3); break;
       case 'miss': snd('foul'); if (a) { pop(v, a, 'おてつき！', '#ff8a8a'); a.punch(-3); } break; case 'foul': snd('foul'); if (a) pop(v, a, 'はやすぎ！', '#ff8a8a'); break;
       case 'block': { if (!a) break; snd('clank'); v.x.sq[k] = .12; v.fx.ring(p.x, 1.7, p.z, '#bfe8ff', 2.6); v.fx.burst(14, { k: 'star', x: p.x, y: 1.75, z: p.z, v: 4.2, up: 1, s: .2, s1: .03, l: .5, g: 6, dr: 2, vr: 7, col: ['#bfe8ff', '#fff', '#ffe27a'] }); pop(v, a, 'セーフ！', '#8ff0ff'); v.shake = Math.max(v.shake, .3); break; }
       case 'pico': { if (!a) break; snd('pico'); v.x.sq[k] = 9; a.flash = 1; a.punch(-9); v.fx.hit(p.x, 1.6, p.z, '#ffe23d', 1.25); v.shake = .65; const b = v.A.find(q => q.i === e.by); clr(v); v.h.querySelectorAll('.call.big').forEach(q => q !== v.wd && q.remove()); msg(v, 'ピコーン！', b ? `${esc(b.nm)} → ${esc(a.nm)}` : '', 1300, 'hi'); break; }
-      case 'even': msg(v, '<span style="font-size:.6em">あいこ！</span>', '', 600); break; case 'round': v.x.sq.fill(0); break; case 'again': msg(v, '同時にたたかれた！', 'たたかれた人だけで 続行'); break;
+      case 'even': msg(v, '<span style="font-size:.6em">あいこ！</span>', '', 600); break; case 'round': v.x.sq.fill(0); break; case 'again': clr(v); msg(v, '同時にたたかれた！', 'たたかれた人だけで 続行', 1300, 'hi'); break;
     }
   }
 });
