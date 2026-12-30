@@ -4,7 +4,9 @@ const K = {}, st = { x: 0, y: 0, b: 0, n: 0 }; let pb = 0, mouse = 0, touch = { 
 const MAP = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', Space: 'ok', Enter: 'ok', KeyJ: 'ok', KeyZ: 'ok', Escape: 'back' };
 const typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName || '');
 let q = 0; // 1コマより短い押下も取りこぼさない
-addEventListener('keydown', e => { if (typing(e)) return; const k = MAP[e.code]; if (!k) return; if (e.code !== 'Escape' && !(e.target?.tagName === 'BUTTON' && k === 'ok')) e.preventDefault(); if (!e.repeat) { K[k] = 1; if (k === 'ok') { st.n = (st.n + 1) & 255; q = 1; } ed[k] = 1; } });
+// 文字を打つミニゲームの間だけ text.on に受け取り手が入る。日本語入力がオンのままでも、キーの場所(code)から文字を決める
+export const text = { on: null }; const letter = e => e.key?.length === 1 && /[a-z-]/i.test(e.key) ? e.key.toLowerCase() : /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : e.code === 'Minus' || e.code === 'NumpadSubtract' ? '-' : '';
+addEventListener('keydown', e => { if (typing(e)) return; if (text.on && e.code !== 'Escape') { if (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key)) return; e.preventDefault(); const c = letter(e); if (c && !e.repeat) text.on(c); return; } const k = MAP[e.code]; if (!k) return; if (e.code !== 'Escape' && !(e.target?.tagName === 'BUTTON' && k === 'ok')) e.preventDefault(); if (!e.repeat) { K[k] = 1; if (k === 'ok') { st.n = (st.n + 1) & 255; q = 1; } ed[k] = 1; } });
 addEventListener('keyup', e => { const k = MAP[e.code]; if (k) K[k] = 0; }); addEventListener('blur', () => { for (const k in K) K[k] = 0; mouse = 0; touch = { x: 0, y: 0, b: 0 }; });
 export const game = { active: false }; export function mdown() { if (game.active) { mouse = 1; st.n = (st.n + 1) & 255; q = 1; } } addEventListener('pointerup', () => mouse = 0);
 export function touchSet(t) { const b = t.b ? 1 : 0; if (b && !touch.b) { st.n = (st.n + 1) & 255; q = 1; ed.ok = 1; } touch = { x: t.x, y: t.y, b }; }

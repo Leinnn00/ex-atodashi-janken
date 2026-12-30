@@ -12,4 +12,4 @@ let tt; export function toast(s) { $('#toast')?.remove(); const e = el(`<div id=
 export function modal(html, on = {}) { closeModal(); const m = el(`<div id="modal"><div class="pan">${html}</div></div>`); for (const k in on) m.querySelectorAll(k).forEach(b => b.onclick = e => on[k](e, m)); m.addEventListener('pointerdown', e => { if (e.target === m && !on.lock) closeModal(); }); setTimeout(() => m.querySelector('input,button')?.focus(), 30); return m; }
 export const closeModal = () => $('#modal')?.remove();
 export const pc = k => `--pc:${COL[k]}`;
-export const keyName = { mv: '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', a: '<kbd>スペース</kbd>', lr: '<kbd>A</kbd><kbd>D</kbd>', ud: '<kbd>W</kbd><kbd>S</kbd>', dn: '<kbd>S</kbd>', lt: '<kbd>A</kbd> <kbd>←</kbd>', rt: '<kbd>D</kbd> <kbd>→</kbd>' };
+export const keyName = { mv: '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>', a: '<kbd>スペース</kbd>', lr: '<kbd>A</kbd><kbd>D</kbd>', ud: '<kbd>W</kbd><kbd>S</kbd>', dn: '<kbd>S</kbd>', lt: '<kbd>A</kbd> <kbd>←</kbd>', rt: '<kbd>D</kbd> <kbd>→</kbd>', ty: '<kbd>A</kbd>〜<kbd>Z</kbd> <kbd>-</kbd>' };

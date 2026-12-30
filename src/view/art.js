@@ -11,3 +11,4 @@ export { default as chop } from '../../assets/img/art_chop.webp';
 export { default as pico } from '../../assets/img/art_pico.webp';
 export { default as disc } from '../../assets/img/art_disc.webp';
 export { default as hide } from '../../assets/img/art_hide.webp';
+export { default as door } from '../../assets/img/art_door.webp';
