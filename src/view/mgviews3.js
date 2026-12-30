@@ -5,7 +5,7 @@ import { W, N, msg } from './mgviews.js'; import { dizzy } from './mgviews2.js';
 
 // ============ 早打ちドア ============
 const LW = 3.12, DW = 2.36, DH = 2.3, SW = 2.92, SH = 1.12, doorZ = d => -(d * DO.GAP + 1.65), M4 = new THREE.Matrix4(), Q4 = new THREE.Quaternion(), E4 = new THREE.Euler(), P4 = V3(), S4 = V3(1, 1, 1), K1 = new THREE.Color();
-const slab = (w, h, d, r) => { const s = new THREE.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, PI / 2); s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, PI / 2, PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, PI, PI * 1.5); const b = Math.min(d * .3, .045), g = new THREE.ExtrudeGeometry(s, { depth: d - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, b - d / 2); return g; };
+export const slab = (w, h, d, r) => { const s = new THREE.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, PI / 2); s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, PI / 2, PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, PI, PI * 1.5); const b = Math.min(d * .3, .045), g = new THREE.ExtrudeGeometry(s, { depth: d - b * 2, bevelEnabled: true, bevelSize: b, bevelThickness: b, bevelOffset: -b, bevelSegments: 3, curveSegments: 6 }); g.translate(0, 0, b - d / 2); return g; };
 // 看板。done: 打ち終わった文字数。st: こんらん中
 const TW = 768, TH = 295;
 function sign(g, W1, typed, left, o = {}) {

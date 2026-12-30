@@ -2,7 +2,8 @@ import { READY, END, NOIN, trimEv, ev } from '../core.js';
 import floor from './floor.js'; import sumo from './sumo.js'; import laser from './laser.js'; import stop from './stop.js';
 import ufo from './ufo.js'; import bomb from './bomb.js'; import daru from './daru.js'; import race from './race.js';
 import chop from './chop.js'; import pico from './pico.js'; import disc from './disc.js'; import hide from './hide.js'; import door from './door.js';
-const M = { floor, sumo, laser, stop, ufo, bomb, daru, race, chop, pico, disc, hide, door };
+import drill from './drill.js';
+const M = { floor, sumo, laser, stop, ufo, bomb, daru, race, chop, pico, disc, hide, door, drill };
 export const IDS = Object.keys(M);
 export const INFO = {
   floor: { n: '後出しフロア', r: 'あとだしフロア', h: ['司会の手を見て 指示どおりの手のパネルへ急げ！', '指示は <i class="fm" style="--k:#ff3f63">勝て！</i><i class="fm" style="--k:#8a5dff">負けろ！</i><i class="fm" style="--k:#12bfa5">あいこ！</i> の3種類', '時間切れで ほかは落ちる。穴に出ても負け'], k: [['移動', 'mv'], ['たいあたり', 'a']], b: '司会の手と指示が すこし早く見える', col: '#ff5a7a', len: '落ちた人の負け' },
@@ -18,6 +19,7 @@ export const INFO = {
   disc: { n: 'はねかえりディスク', r: '', h: ['ディスクを投げて当てろ！ 壁ではねかえるぞ', '投げたら手ぶら。もどったら 正面でキャッチ'], k: [['移動', 'mv'], ['投げる / ダッシュ', 'a']], b: '投げたディスクが 相手の方へ 曲がっていく', col: '#00b3d6', len: '最初に当たった人の負け' },
   hide: { n: 'まぎれてパンチ', r: '', h: ['みんな同じ姿！ 相手を見抜いて なぐれ', '人ちがいをすると 自分の居場所がバレる'], k: [['移動', 'mv'], ['パンチ', 'a']], b: '始まってすぐ 相手が少しの間 光って見える', col: '#46b83c', len: '最初になぐられた人の負け' },
   door: { n: '早打ちドア', r: 'はやうちドア', h: ['扉の言葉を ローマ字で打って開けろ！', '10枚先のゴールまで 早い者勝ち', '打ちまちがえると 2秒こんらんする'], k: [['shiでもsiでもOK', 'ty']], b: '打ちまちがえても こんらんしない', col: '#ff5fa8', len: '最後まで残った人の負け', kb: 1 },
+  drill: { n: 'ドリルで大脱出', r: 'ドリルでだいだっしゅつ', h: ['巨大ミミズから 下へ下へと 掘って逃げろ！', '明るい土が 左ならA、右ならD', '岩に当たると はじかれて 少し止まる'], k: [['左下へ掘る', 'ka'], ['右下へ掘る', 'kd']], b: '4段下から スタート', col: '#ff8a2b', len: '最初に食べられた人の負け', kb: 2 },
 };
 // bon: 後出しボーナスをもらう人の一覧(ふつうは カードを出した trig だけ)
 export function mgInit(id, seed, act, trig, bon = [trig]) {

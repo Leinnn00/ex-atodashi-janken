@@ -1,0 +1,5 @@
+// 実力がちゃんと勝敗に出るか: うまいボット1人と へたなボットを戦わせる(ドリル用): node test/skill.mjs 回数
+import { mgInit, mgStep, botInput } from '../src/sim/mg/index.js'; const N = +process.argv[2] || 1500, id = 'drill';
+const run = (n, sk, tr) => { let l = Array(n).fill(0); for (let g = 0; g < N; g++) { const act = [...Array(n).keys()], m = mgInit(id, g * 7919 + 13, act, tr, tr < 0 ? [] : [tr]), bm = {}; m.bs = sk; let k = 0; while (k++ < 9000) { if (mgStep(m, act.map(i => botInput(m, i, bm, Math.random)))) break; } l[m.lose]++; } return l.map(v => (v / N * 100).toFixed(0) + '%').join(' '); };
+console.log('席ごとの負けた割合。うまさ 0〜1');
+for (const [t, n, sk, tr] of [['互角 ボーナスなし', 2, [.5, .5], -1], ['互角 0番が後出し', 2, [.5, .5], 0], ['0番がうまい', 2, [.8, .3], -1], ['0番がうまい 1番が後出し', 2, [.8, .3], 1], ['0番がかなりうまい 1番が後出し', 2, [1, .1], 1], ['4人 互角 0番が後出し', 4, [.5, .5, .5, .5], 0], ['4人 0番がうまい', 4, [.9, .4, .4, .4], -1], ['4人 0番がへた', 4, [.1, .6, .6, .6], -1], ['4人 へたな0番が後出し', 4, [.1, .6, .6, .6], 0]]) console.log(t.padEnd(18, '　'), run(n, sk, tr));

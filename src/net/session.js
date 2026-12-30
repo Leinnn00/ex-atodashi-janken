@@ -1,7 +1,7 @@
 // 試合を動かす係。ホスト(と一人練習)は本物の計算をし、参加者は届いた状態から自分の操作ぶんを先読みする
 import { matchStep, command, viewFor, takeover, newMatch, alive } from '../sim/match.js';
 import { mgStep } from '../sim/mg/index.js'; import { NOIN } from '../sim/core.js';
-const STEP = 1 / 60, EARLY = new Set(['dash', 'jump', 'land', 'stop', 'num', 'lock', 'guard', 'chop', 'swing', 'helm', 'miss', 'foul', 'throw', 'punch', 'open', 'typo']);
+const STEP = 1 / 60, EARLY = new Set(['dash', 'jump', 'land', 'stop', 'num', 'lock', 'guard', 'chop', 'swing', 'helm', 'miss', 'foul', 'throw', 'punch', 'open', 'typo', 'clang']);
 const enc = o => JSON.stringify(o, (k, v) => typeof v === 'number' && v % 1 ? Math.round(v * 1000) / 1000 : v);
 // 打った文字 [何文字目か, 文字, 打ったコマ]。コマTの計算に渡す分だけを [何文字目か, 文字, 何コマ前か] にして入力に付ける
 const withKeys = (I, L, T) => { const k = L?.length ? L.filter(a => a[2] <= T && a[2] > T - 90).map(a => [a[0], a[1], T - a[2]]) : 0; return k && k.length ? { ...I, k } : I; };
