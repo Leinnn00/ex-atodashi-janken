@@ -4,7 +4,7 @@ import { IDS, mgInit, mgStep, botInput } from './mg/index.js';
 import { normRule, normHc, lifeOf, cardsOf, timeOf } from './rule.js';
 export const TIEMAX = 5;
 export const D = {                                    // 各場面の長さ(1/60秒)
-  intro: 330, round: 110, jdeal: 78, jpick: 600, jpick2: 420, jcall: 128, jres: 118, mdeal: 130, mpick: 720, mshow: 190,
+  intro: 330, round: 110, jdeal: 78, jpick: 1200, jpick2: 900, jcall: 128, jres: 118, mdeal: 130, mpick: 720, mshow: 190,
   mrule: 600, mres: 210, turn: 90, fix: 250, out: 230, over: 1e9
 };
 export const JCALL_OPEN = 88;                         // jcall開始からカードが開くまで
