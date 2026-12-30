@@ -13,3 +13,4 @@ export { default as disc } from '../../assets/img/art_disc.webp';
 export { default as hide } from '../../assets/img/art_hide.webp';
 export { default as door } from '../../assets/img/art_door.webp';
 export { default as drill } from '../../assets/img/art_drill.webp';
+export { default as paint } from '../../assets/img/art_paint.webp';

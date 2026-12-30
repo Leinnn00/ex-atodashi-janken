@@ -2,8 +2,8 @@ import { READY, END, NOIN, trimEv, ev } from '../core.js';
 import floor from './floor.js'; import sumo from './sumo.js'; import laser from './laser.js'; import stop from './stop.js';
 import ufo from './ufo.js'; import bomb from './bomb.js'; import daru from './daru.js'; import race from './race.js';
 import chop from './chop.js'; import pico from './pico.js'; import disc from './disc.js'; import hide from './hide.js'; import door from './door.js';
-import drill from './drill.js';
-const M = { floor, sumo, laser, stop, ufo, bomb, daru, race, chop, pico, disc, hide, door, drill };
+import drill from './drill.js'; import paint from './paint.js';
+const M = { floor, sumo, laser, stop, ufo, bomb, daru, race, chop, pico, disc, hide, door, drill, paint };
 export const IDS = Object.keys(M);
 export const INFO = {
   floor: { n: '後出しフロア', r: 'あとだしフロア', h: ['司会の手を見て 指示どおりの手のパネルへ急げ！', '指示は <i class="fm" style="--k:#ff3f63">勝て！</i><i class="fm" style="--k:#8a5dff">負けろ！</i><i class="fm" style="--k:#12bfa5">あいこ！</i> の3種類', '時間切れで ほかは落ちる。穴に出ても負け'], k: [['移動', 'mv'], ['たいあたり', 'a']], b: '司会の手と指示が すこし早く見える', col: '#ff5a7a', len: '落ちた人の負け' },
@@ -20,6 +20,7 @@ export const INFO = {
   hide: { n: 'まぎれてパンチ', r: '', h: ['みんな同じ姿！ 相手を見抜いて なぐれ', '人ちがいをすると 自分の居場所がバレる'], k: [['移動', 'mv'], ['パンチ', 'a']], b: '始まってすぐ 相手が少しの間 光って見える', col: '#46b83c', len: '最初になぐられた人の負け' },
   door: { n: '早打ちドア', r: 'はやうちドア', h: ['扉の言葉を ローマ字で打って開けろ！', '10枚先のゴールまで 早い者勝ち', '打ちまちがえると 2秒こんらんする'], k: [['shiでもsiでもOK', 'ty']], b: '打ちまちがえても こんらんしない', col: '#ff5fa8', len: '最後まで残った人の負け', kb: 1 },
   drill: { n: 'ドリルで大脱出', r: 'ドリルでだいだっしゅつ', h: ['巨大ミミズから 下へ下へと 掘って逃げろ！', '明るい土が 左ならA、右ならD', '岩に当たると はじかれて 少し止まる'], k: [['左下へ掘る', 'ka'], ['右下へ掘る', 'kd']], b: '6段下から スタート', col: '#ff8a2b', len: '最初に食べられた人の負け', kb: 2 },
+  paint: { n: 'ペンキぬりたて', r: '', h: ['ローラーで 床を自分の色にしろ！', '塗り返せるのは かわくまでの1秒だけ', 'ダッシュを当てて 相手をはじき飛ばせ！'], k: [['移動', 'mv'], ['ダッシュ', 'a']], b: 'ローラーが 少し大きい', col: '#ff5a4a', len: 'いちばん狭い人の負け' },
 };
 // bon: 後出しボーナスをもらう人の一覧(ふつうは カードを出した trig だけ)
 export function mgInit(id, seed, act, trig, bon = [trig]) {
