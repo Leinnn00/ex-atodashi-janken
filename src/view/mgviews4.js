@@ -90,7 +90,7 @@ define('drill', {
       const gap = Math.max(0, Math.ceil(p.r - m.w - BITE)); v.stat(p.i, m.st === 0 ? `深さ${p.r}段` : lose ? 'ガブッ！' : fin ? '脱出！' : `ミミズまで ${gap}段`); tog(v.row(p.i), 'dng', m.st === 1 && gap <= 3); tog(v.row(p.i), 'me', own);
     }); for (let k = n; k < 4; k++) v.lt[k].visible = v.dz[k].visible = false;
     // カメラ: 真横から。自分(いなければ最下位の人)の深さに合わせる
-    const as = Math.max(1.6, innerWidth / innerHeight), fw = Math.max(17.6, n * LP + .5), F = 34, H = fw / as, D = H / 2 / Math.tan(F * PI / 360), vh = innerWidth / innerHeight < 1.6 ? fw * innerHeight / innerWidth : H; const fk = mk >= 0 ? mk : x.p.reduce((b, q, i) => q.r < x.p[b].r ? i : b, 0), foc = x.p[fk]; let ty = foc.y - 6.1 * RH + H / 2; x.cy = x.cy == null ? ty : lerp(x.cy, ty, 1 - Math.exp(-11 * dt)); v.camk = 40;
+    const as = Math.max(1.6, innerWidth / innerHeight), fw = Math.max(18.4, n * LP + .5), F = 34, H = fw / as, D = H / 2 / Math.tan(F * PI / 360), vh = innerWidth / innerHeight < 1.6 ? fw * innerHeight / innerWidth : H; const fk = mk >= 0 ? mk : x.p.reduce((b, q, i) => q.r < x.p[b].r ? i : b, 0), foc = x.p[fk]; let ty = foc.y - 6.8 * RH + H / 2; x.cy = x.cy == null ? ty : lerp(x.cy, ty, 1 - Math.exp(-11 * dt)); v.camk = 40;
     const z1 = fin ? sm(0, 18, m.et) : 0, z2 = fin ? sm(50, 82, m.et) : 0, ly = -x.w * RH, yy = lerp(lerp(x.cy, ly + .6 - H * .1, z1), ly + 2.7, z2); if (fin) { const wx = clamp(v.X[Math.max(0, L)], -v.hw * .09, v.hw * .09) * z2; v.camk = 60; v.look([wx, yy + .4, lerp(D, 13, z2)], [wx, yy, 0], F); } else v.look([0, x.cy + .5, D], [0, x.cy, 0], F);
     v.sunl.position.set(-5, yy + 9, 13); v.sunl.target.position.set(0, yy - 1, 0); const cy = yy;
     // 断面の岩と土

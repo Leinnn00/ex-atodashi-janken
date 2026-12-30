@@ -1,7 +1,7 @@
 // ドリルで大脱出: 明るい土の道を A(左下)/D(右下) で掘って下へ逃げる。岩に当たると少し止まる。最初にミミズに食べられた人の負け
 // 掘った向きは文字入力と同じ形(inp.k: 何文字目か・a/d・何コマ前か)で届く。道は全員同じ(種から作るので状態には持たない)
 import { ev, finish, press, rnd, READY } from '../core.js';
-export const STUN = 36, HEAD = 4, BACK = 9, V0 = 1.6, ACC = .15, ACC2 = .011, BITE = .75, ROWS = 700;
+export const STUN = 36, HEAD = 6, BACK = 9, V0 = 1.6, ACC = .15, ACC2 = .011, BITE = .75, ROWS = 700;
 // 見えている段数。深いほど暗くなる
 export const sight = r => Math.max(2, 5.4 - r * .042);
 const memo = {};
