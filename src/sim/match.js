@@ -13,7 +13,7 @@ export function newMatch(seed, players, opt = {}) {
   const R = normRule(opt.rule);
   const S = {
     R, tf: timeOf(R), t: 0, ph: 'intro', pt: 0, rs: seed | 0, rd: 0, tie: 0, who: [], res: null, loser: -1, prev: -1, chain: 0,
-    deck: [], disc: [], card: null, mg: null, win: -1, ev: [], en: 0, only: opt.only || null, ord: [], tl: 0,
+    deck: [], disc: [], card: null, mg: null, win: -1, ev: [], en: 0, only: opt.only || null, ord: [], tl: 0, jn: 0, jd: [],
     P: players.map((p, i) => ({ i, name: p.name, ch: p.ch, bot: p.bot ? 1 : 0, hc: normHc(p.hc), life: lifeOf(R, normHc(p.hc)), max: lifeOf(R, normHc(p.hc)), jh: [], jr: [0, 0, 0], jp: -1, mh: [], mp: -1, ok: 0 }))
   };
   S.deck = newDeck(S, opt.only ? [opt.only] : pickIds(opt.ids)); S.nd = S.deck.length; return S;
@@ -28,9 +28,14 @@ function draw(S, not) {
   let k = S.deck.findIndex(c => !not.includes(c)); if (k < 0) k = 0;
   return S.deck.splice(k, 1)[0];
 }
+// じゃんけんの手札。R.j 0: グー・チョキ・パーが同じ枚数(配る人数ぶん。ただし最低3人ぶん)の山から / 1: 1枚ずつ / 2: 1枚ごとにランダム
+// 山から配ると、自分の手札と見えているカードから 相手の手札を読める。2人の時に6枚の山だと相手の手札が丸わかりになるので、9枚にして3枚を伏せる
 function dealJ(S, ids) {
-  for (const i of ids) { const p = S.P[i]; p.jh = S.R.j ? shuffle(S, [0, 1, 2]) : [ri(S, 3), ri(S, 3), ri(S, 3)]; p.jr = [0, 1, 2].map(k => k < p.hc.o ? 1 : 0); p.jp = -1; }
+  S.jd = [...ids]; S.jn = S.R.j ? 0 : Math.max(3, ids.length); const D = S.jn ? shuffle(S, [0, 1, 2].flatMap(c => Array(S.jn).fill(c))) : null;
+  for (const i of ids) { const p = S.P[i]; p.jh = D ? D.splice(0, 3) : S.R.j === 1 ? shuffle(S, [0, 1, 2]) : [ri(S, 3), ri(S, 3), ri(S, 3)]; p.jr = [0, 1, 2].map(k => k < p.hc.o ? 1 : 0); p.jp = -1; }
 }
+// i から見て、まだ見えていないカードの枚数 [グー, チョキ, パー](山から配った時だけ)
+export const unseen = (S, i) => [0, 1, 2].map(c => S.jn - S.jd.reduce((s, q) => s + S.P[q].jh.filter((k, j) => k === c && (q === i || S.P[q].jr[j])).length, 0));
 // 何を出しても永遠にあいこになる組み合わせ
 const stuck = S => { const a = S.who.map(i => S.P[i].jh); return a.every(h => h.every(c => c === a[0][0])); };
 
@@ -108,9 +113,10 @@ function settle(S, why) { S.why = why; S.P[S.loser].life--; go(S, 'fix'); ev(S, 
 // このミニゲームで後出しボーナスをもらえる人。ハンデで「いつも」「なし」にできる
 const bonus = (S, A) => A.filter(p => p.hc.b > 0 || (S.R.b && p.i === S.loser && p.hc.b === 0)).map(p => p.i);
 function startRound(S) { S.rd++; S.tie = 0; S.who = alive(S).map(p => p.i); S.loser = S.prev = -1; S.chain = 0; S.res = null; S.card = null; for (const p of S.P) { p.jh = []; p.jr = [0, 0, 0]; p.jp = -1; } go(S, 'round'); ev(S, 'round', -1, { n: S.rd }); }
-// ボットのじゃんけん: 相手の割れている手札を少しだけ読む
+// ボットのじゃんけん: 自分の手札と見えているカードから、相手が何を出しそうかを見積もる(人から見えない情報は使わない)
 function botJ(S, i, rand) {
-  const me = S.P[i], sc = me.jh.map(c => { let s = rand() * 1.6; for (const q of S.who) if (q !== i) { const o = S.P[q]; o.jh.forEach((d, k) => { if (o.jr[k]) s += beats(c, d) ? .5 : beats(d, c) ? -.5 : 0; }); } return s; });
+  const un = S.jn ? unseen(S, i) : [1, 1, 1], T = un[0] + un[1] + un[2] || 1, me = S.P[i];
+  const sc = me.jh.map(c => { let s = rand() * 1.1; for (const q of S.who) if (q !== i) { const o = S.P[q]; for (const d of [0, 1, 2]) { const u = o.jr.filter(r => !r).length, pr = S.R.j === 1 ? 1 / 3 : (o.jh.filter((k, j) => o.jr[j] && k === d).length + u * un[d] / T) / 3; s += (beats(c, d) ? 1.5 : beats(d, c) ? -1.5 : 0) * pr; } } return s; });
   return sc.indexOf(Math.max(...sc));
 }
 // 途中で抜けた人は自動操作に交代

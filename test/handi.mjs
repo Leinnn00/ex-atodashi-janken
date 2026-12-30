@@ -1,5 +1,5 @@
 // 極端な設定でも進行が壊れないか、ハンデが勝率にどれだけ効くか: node test/handi.mjs
-import { IDS } from '../src/sim/mg/index.js'; import { newMatch, matchStep, alive } from '../src/sim/match.js'; import { RULES, HANDI, normRule, normHc, cardsOf, lifeOf } from '../src/sim/rule.js';
+import { IDS } from '../src/sim/mg/index.js'; import { newMatch, matchStep, alive, unseen } from '../src/sim/match.js'; import { RULES, HANDI, normRule, normHc, cardsOf, lifeOf } from '../src/sim/rule.js';
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), rnd = L => Object.fromEntries(L.map(q => [q.k, R(q.a, q.b)])); let bad = 0, T = []; const say = (c, ...m) => { if (c) return; bad++; console.log('NG', ...m); };
 say(JSON.stringify(normRule({ l: 99, h: 'x', t: null, b: -4 })) === '{"l":7,"e":0,"h":0,"j":0,"t":0,"b":0}', '変な値', JSON.stringify(normRule({ l: 99, h: 'x', t: null, b: -4 }))); say(normHc(undefined).l === 0 && normHc('abc').o === 0, '空');
 for (let g = 0; g < 240; g++) {
@@ -7,7 +7,7 @@ for (let g = 0; g < 240; g++) {
   say(S.P.every((p, i) => p.life === lifeOf(rule, H[i]) && p.life > 0), '残機', g);
   while (S.ph !== 'over' && S.t < 60 * 60 * 200) {
     const L0 = S.P.map(p => p.life); matchStep(S, [], bm); if (S.ph !== last) {
-      if (S.ph === 'mpick') say(S.P[S.loser].mh.length > 0, '0枚で選ぶ場面', g); if (S.ph === 'jpick' && last === 'jdeal') for (const i of S.who) { const p = S.P[i]; say(p.jr.filter(Boolean).length === H[i].o, '公開枚数', g); if (rule.j) say([...p.jh].sort().join('') === '012', 'グーチョキパー', g); }
+      if (S.ph === 'mpick') say(S.P[S.loser].mh.length > 0, '0枚で選ぶ場面', g); if (S.ph === 'jpick' && last === 'jdeal') for (const i of S.who) { const p = S.P[i]; say(p.jr.filter(Boolean).length === H[i].o, '公開枚数', g); if (rule.j === 1) say([...p.jh].sort().join('') === '012', 'グーチョキパー', g); } if (S.ph === 'jpick' && last === 'jdeal') { const c = [0, 0, 0]; for (const i of S.jd) S.P[i].jh.forEach(k => c[k]++); say(S.jd.join() === S.who.join(), '配った人', g); if (!rule.j) { say(S.jn === Math.max(3, S.jd.length) && c.every(k => k <= S.jn), '山の枚数', g, c, S.jn); for (const i of S.jd) say(unseen(S, i).every((u, k) => u >= 0 && u <= S.jn) && unseen(S, i).reduce((a, b) => a + b) >= S.jn * 3 - 3 - S.jd.length * 2 * 1 - 9, '残り', g); if (S.jd.length > 2) say(c.every(k => k === S.jn), '配り切り', g, c); } else say(S.jn === 0, '山なし', g); }
       if (S.ph === 'mdeal') for (const p of alive(S)) say(p.mh.length === cardsOf(rule, H[p.i], alive(S).length), '配る枚数', g, p.mh.length);
       if (S.ph === 'mplay') for (const p of S.mg.p) { const w = H[p.i].b > 0 || (rule.b && H[p.i].b === 0 && p.i === S.mg.trig) ? 1 : 0; say(p.tr === w, 'ボーナス', g); } last = S.ph;
     } const d = S.P.reduce((a, p, i) => a + L0[i] - p.life, 0); say(d === 0 || d === 1, '残機の減り', g); if (S.deck.length + S.disc.length + S.P.reduce((a, p) => a + p.mh.length, 0) + (S.card && ['mshow', 'mrule', 'mplay'].includes(S.ph) ? 1 : 0) !== S.nd) { say(0, 'カードの枚数', g, S.ph); break; }
